@@ -7,6 +7,7 @@ import {
   customerOrderQuerySchema,
   customerOrdersQuerySchema,
   orderListQuerySchema,
+  updateOrderSchema,
 } from "./order.schema.js";
 
 export const customerOrderRouter = express.Router();
@@ -21,6 +22,15 @@ customerOrderRouter.post(
   validate(createOrderSchema, "body"),
   orderController.createOrder
 );
+
+
+customerOrderRouter.patch(
+  "/:orderId",
+  validate(orderIdParamsSchema, "params"),
+  validate(updateOrderSchema, "body"),
+  orderController.updateOrderStatus
+);
+
 
 // All orders (paginated)
 customerOrderRouter.get(

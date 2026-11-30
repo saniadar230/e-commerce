@@ -248,4 +248,17 @@ export class OrderRepository extends BaseRepository {
             [customerId]
         );
     }
+
+
+    async updateOrderStatus(orderId, status) {
+        const r = await pool.query(
+            // update only the status, and only if the order is still unpaid
+            `UPDATE orders
+        SET status = $1, updated_at = NOW()
+      WHERE id = $2 AND status = 'unpaid'
+      RETURNING id, status, updated_at`,
+            [status, orderId]
+        );
+        return r.rows[0] ?? null;
+    }
 }

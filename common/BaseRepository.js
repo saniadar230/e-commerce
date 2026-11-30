@@ -79,7 +79,7 @@ export class BaseRepository {
   }
 
   // ========== patch
-  async patch(id, data) {
+  async patch(id, data, softDelete = false) {
     // keep only the allowed colums id and path are not allowed to update ======== They're excluded only if they aren't included in updatedColumns.
     const keys = Object.keys(data).filter((k) =>
       this.updatedColumns.includes(k)
@@ -98,7 +98,7 @@ export class BaseRepository {
 
     const sql = `update ${this.tableName} set ${setClause} where id=$${
       keys.length + 1
-    } returning *`;
+    } ${softDelete ? `AND is_deleted = false` : ``} returning *`;
 
     const values = [...keys.map((key) => data[key]), id];
 

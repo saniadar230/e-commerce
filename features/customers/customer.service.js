@@ -1,4 +1,8 @@
-import { NotFoundError, ConflictError, ValidationError } from "../../helperFunctions/apiError.js";
+import {
+  NotFoundError,
+  ConflictError,
+  ValidationError,
+} from "../../helperFunctions/apiError.js";
 import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust path
 import CustomerRepository from "./customer.repository.js";
 
@@ -38,7 +42,9 @@ class CustomerService {
   }
 
   async createCustomer(customerData) {
-    const existing = await this.customerRepository.findByEmail(customerData.email);
+    const existing = await this.customerRepository.findByEmail(
+      customerData.email
+    );
     if (existing)
       throw new ConflictError("Customer with this email already exists");
 
@@ -46,7 +52,7 @@ class CustomerService {
   }
 
   async updateCustomer(id, updateData) {
-    const customer = await this.customerRepository.patch(id, updateData);
+    const customer = await this.customerRepository.patch(id, updateData, true);
     if (!customer)
       throw new NotFoundError(`Customer with Id:${id} does not exist`);
     return customer;

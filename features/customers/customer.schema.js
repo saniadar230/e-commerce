@@ -32,7 +32,7 @@ export const updateCustomerSchema = Joi.object({
   name: Joi.string()
     .trim()
     .min(1)
-    .max(200)
+    .max(100)
     .pattern(/^\D+$/)
     .optional()
     .messages({

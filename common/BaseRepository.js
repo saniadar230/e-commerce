@@ -39,7 +39,7 @@ export class BaseRepository {
     // { is_deleted: false }
     // -- filter: only added when a search is given
     const where = search
-      ? `where ${searchColumn} ilike '%${search}% AND is_deleted = ${isDeleted}'`
+      ? `where ${searchColumn} ilike '%${search}%' AND is_deleted = ${isDeleted}`
       : `WHERE is_deleted = ${isDeleted}`;
 
     // -- query 1: rows of this page

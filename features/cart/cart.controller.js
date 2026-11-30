@@ -11,14 +11,13 @@ class CartController {
   getCart = async (req, res) => {
     const { customer_id } = req.body;
 
-    const { data, meta } = await this.cartService.getCart(customer_id, req.query);
+    const { data } = await this.cartService.getCart(customer_id, req.query);
 
     return successReponse(
       res,
       removeResponseFields(data),
       200,
-      "Cart was retrieved successfully!",
-      meta
+      "Cart was retrieved successfully!"
     );
   };
 

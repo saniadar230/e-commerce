@@ -22,7 +22,13 @@ const variantId = Joi.string()
 
 export const getCartSchema = Joi.object({
   customer_id: customerId,
-});
+})
+  .min(1)
+  .required()
+  .messages({
+    "object.min": "Request body must contain at least one field",
+    "any.required": "Request body is required",
+  });
 
 export const addCartItemSchema = Joi.object({
   customer_id: customerId,

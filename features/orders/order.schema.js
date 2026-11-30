@@ -51,3 +51,16 @@ export const customerOrdersQuerySchema = getListSchema
 export const orderListQuerySchema = getListSchema.keys({
   customer_id: uuid.optional()
 })
+
+
+// PATCH /orders/:orderId  (body)
+export const updateOrderSchema = Joi.object({
+  status: Joi.string()
+    .valid("paid")
+    .required()
+    .messages({
+      "any.only": "Status can only be changed to paid",
+      "any.required": "Status is required",
+    })
+}).prefs({ allowUnknown: false, stripUnknown: false })
+  .messages({ "object.unknown": "{{#label}} is not allowed" });

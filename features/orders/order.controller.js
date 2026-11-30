@@ -29,6 +29,18 @@ export class OrderController {
     return successReponse(res, result, 201, "Order was created successfully");
   };
 
+
+  // patch endpoint only for status from unpaid to paid
+
+  updateOrderStatus = async (req, res) => {
+    const result = await this.orderService.updateOrderStatus(
+      req.params.orderId,
+      req.body.status
+    )
+
+    return successReponse(res, result, 200, "order status was updated")
+  }
+
   getCustomerOrders = async (req, res) => {
     const { customer_id, pageNo, pageSize, sortBy } = req.query;
     const result = await this.orderService.getCustomerOrders(customer_id, pageNo, pageSize, sortBy);

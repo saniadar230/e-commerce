@@ -152,6 +152,18 @@ export class OrderService {
       };
     });
   }
+
+
+  async updateOrderStatus(orderId, status) {
+    // instance creation of repo 
+    const repo = this.orderRepository;
+    // db call
+    const updated = await repo.updateOrderStatus(orderId, status)
+    if (!updated) {
+      throw new NotFoundError("order not found")
+    }
+    return updated
+  }
 }
 
 

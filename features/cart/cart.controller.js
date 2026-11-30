@@ -11,7 +11,7 @@ class CartController {
   getCart = async (req, res) => {
     const { customer_id } = req.body;
 
-    const { data } = await this.cartService.getCart(customer_id, req.query);
+    const { data } = await this.cartService.getCart(customer_id);
 
     return successReponse(
       res,
@@ -63,15 +63,15 @@ class CartController {
     const { customer_id } = req.body;
     const { variantId } = req.params;
 
-    const { cart_id, item } = await this.cartService.removeCartItem(
+    const { items } = await this.cartService.removeCartItem(
       variantId,
       customer_id
     );
 
     return successReponse(
       res,
-      { cart_id, item: removeResponseFields([item])[0] },
-      204,
+      removeResponseFields(items),
+      200,
       "Item was removed from the cart successfully!"
     );
   };

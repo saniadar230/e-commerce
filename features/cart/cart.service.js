@@ -39,16 +39,19 @@ class CartService {
   }
 
   // ===== get cart (paginated) =====
-  async getCart(customer_id, query) {
+  async getCart(customer_id) {
+    await this.#assertCustomerExists(customer_id);
+
     // 1. Find the active cart
     const cart = await this.cartRepository.findActiveCart(customer_id);
 
     // no cart yet = empty cart, not an error
     if (!cart) return { data: [] };
 
-    // 2. Get this page of its products
-    const { data } =
-      await this.cartRepository.findCartProductsWithoutPagination(cart.id);
+    // 2. Get the cart's products. The repository returns the rows array directly.
+    const data = await this.cartRepository.findCartProductsWithoutPagination(
+      cart.id
+    );
 
     return { data };
   }
@@ -157,7 +160,11 @@ class CartService {
 
     await this.cartRepository.touch(cart_id);
 
-    return { cart_id, item };
+    const items = await this.cartRepository.findCartProductsWithoutPagination(
+      cart_id
+    );
+
+    return { cart_id, items };
   }
 }
 

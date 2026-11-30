@@ -1,0 +1,64 @@
+{
+  "info": {
+    "_postman_id": "b4592eae-9e15-4b49-9135-b358cd881a6f",
+    "name": "SQL Project API - Features",
+    "description": "Postman requests for routes mounted from the features/ directory. Set baseUrl to the running API URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "customerId", "value": "550e8400-e29b-41d4-a716-446655440000", "type": "string" },
+    { "key": "productId", "value": "550e8400-e29b-41d4-a716-446655440001", "type": "string" },
+    { "key": "variantId", "value": "550e8400-e29b-41d4-a716-446655440002", "type": "string" },
+    { "key": "orderId", "value": "550e8400-e29b-41d4-a716-446655440003", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Customers",
+      "item": [
+        { "name": "List Customers", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/customers?pageNo=1&pageSize=10&sortBy=asc&search=" } },
+        { "name": "Create Customer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha.khan@example.com\",\n  \"delivery_address\": \"Karachi, Pakistan\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/customers" } },
+        { "name": "Get Customer", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/customers/{{customerId}}" } },
+        { "name": "Update Customer", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ayesha Ahmed\",\n  \"delivery_address\": \"Lahore, Pakistan\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/customers/{{customerId}}" } },
+        { "name": "Delete Customer", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/customers/{{customerId}}" } }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        { "name": "Get Cart", "request": { "method": "GET", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart" } },
+        { "name": "Add Cart Item", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"variant_id\": \"{{variantId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items" } },
+        { "name": "Update Cart Item", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items/{{variantId}}" } },
+        { "name": "Remove Cart Item", "request": { "method": "DELETE", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items/{{variantId}}" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        { "name": "List Orders", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/orders?pageNo=1&pageSize=10&sortBy=desc" } },
+        { "name": "Create Order", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"customerName\": \"Ayesha Khan\",\n  \"customerEmail\": \"ayesha.khan@example.com\",\n  \"customerPhoneNum\": \"+923001234567\",\n  \"delivery_address\": \"Karachi, Pakistan\",\n  \"paymentType\": \"cod\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/orders" } },
+        { "name": "Get Order", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/orders/{{orderId}}" } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "List Products", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/products?page=1&limit=10&search=" } },
+        { "name": "Create Product", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mechanical Keyboard\",\n  \"description\": \"Compact mechanical keyboard\",\n  \"price\": 12500,\n  \"image_url\": \"https://example.com/keyboard.jpg\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/products" } },
+        { "name": "Get Product", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/products/{{productId}}" } },
+        { "name": "Update Product", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Wireless Mechanical Keyboard\",\n  \"description\": \"Compact wireless mechanical keyboard\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/products/{{productId}}" } },
+        { "name": "Delete Product", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/products/{{productId}}" } }
+      ]
+    },
+    {
+      "name": "Variants",
+      "item": [
+        { "name": "List Variants", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/variants?product_id={{productId}}" } },
+        { "name": "Create Variant", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"price\": 12500,\n  \"quantity\": 10,\n  \"attributes\": [\n    { \"name\": \"Color\", \"value\": \"Black\" }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/variants" } },
+        { "name": "Get Variant", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/variants/{{variantId}}" } },
+        { "name": "Update Variant", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"price\": 12999.99,\n  \"quantity\": 8\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/variants/{{variantId}}" } },
+        { "name": "Delete Variant", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/variants/{{variantId}}" } }
+      ]
+    }
+  ]
+}

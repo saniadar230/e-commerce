@@ -1,8 +1,10 @@
 import withTransaction from "../../helperFunctions/withTransaction.js";
-import { ConflictError, NotFoundError } from "../../helperFunctions/apiError.js";
+import {
+  ConflictError,
+  NotFoundError,
+} from "../../helperFunctions/apiError.js";
 import CartRepository from "./cart.repository.js";
 import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust path
-
 
 class CartService {
   constructor(cartRepository = new CartRepository()) {
@@ -11,15 +13,18 @@ class CartService {
 
   // ===== private helpers (shared checks) =====
   async #assertCustomerExists(customerId, options) {
-    const customer = await this.cartRepository.findActiveCustomer(customerId, options);
+    const customer = await this.cartRepository.findActiveCustomer(
+      customerId,
+      options
+    );
     if (!customer) throw new NotFoundError("Customer not found");
   }
 
   async #getVariantOrThrow(variantId, options) {
-    console.log(variantId, options, '----------------- variant options')
+    console.log(variantId, options, "----------------- variant options");
     const variant = await this.cartRepository.findVariant(variantId, options);
 
-    console.log("================ after create repo find varaint")
+    console.log("================ after create repo find varaint");
     if (!variant) throw new NotFoundError("Variant not found");
     return variant;
   }
@@ -34,31 +39,21 @@ class CartService {
   }
 
   // ===== get cart (paginated) =====
-  async getCart(customer_id, query) {
-    // page / limit / offset math lives in one place
-    const { page, limit, offset } = getPagination(query);
+  async getCart(customer_id) {
+    await this.#assertCustomerExists(customer_id);
 
     // 1. Find the active cart
     const cart = await this.cartRepository.findActiveCart(customer_id);
 
     // no cart yet = empty cart, not an error
-    if (!cart) return { data: [], meta: buildMeta({ page, limit, total: 0 }) };
+    if (!cart) return { data: [] };
 
-    // 2. Get this page of its products
-    const { data, total } = await this.cartRepository.findCartProducts(cart.id, {
-      limit,
-      offset,
-    });
+    // 2. Get the cart's products. The repository returns the rows array directly.
+    const data = await this.cartRepository.findCartProductsWithoutPagination(
+      cart.id
+    );
 
-    const meta = buildMeta({ page, limit, total });
-
-    // an empty result on page 1 is fine; only reject pages past the end
-    if (total > 0 && page > meta.totalPages)
-      throw new ValidationError(
-        `Page number cannot be greater than total number of pages: ${meta.totalPages}`
-      );
-
-    return { data, meta };
+    return { data };
   }
 
   // ===== add cart item =====
@@ -106,7 +101,9 @@ class CartService {
       const variant = await this.#getVariantOrThrow(variant_id, { client });
 
       if (quantity > variant.quantity) {
-        throw new ConflictError("Requested quantity exceeds available inventory");
+        throw new ConflictError(
+          "Requested quantity exceeds available inventory"
+        );
       }
 
       // 3. Active cart (locked)
@@ -115,9 +112,13 @@ class CartService {
 
       // 4a. quantity 0 removes the item, nothing left to return
       if (quantity === 0) {
-        const removed = await this.cartRepository.removeItem(cart_id, variant_id, {
-          client,
-        });
+        const removed = await this.cartRepository.removeItem(
+          cart_id,
+          variant_id,
+          {
+            client,
+          }
+        );
         if (!removed) throw new NotFoundError("Cart item not found");
 
         await this.cartRepository.touch(cart_id, { client });
@@ -159,7 +160,11 @@ class CartService {
 
     await this.cartRepository.touch(cart_id);
 
-    return { cart_id, item };
+    const items = await this.cartRepository.findCartProductsWithoutPagination(
+      cart_id
+    );
+
+    return { cart_id, items };
   }
 }
 

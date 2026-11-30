@@ -2,9 +2,13 @@
 // product depends on category (products.category_id) -> service needs TWO repositories
 // both are injected through the constructor (dependency injection)
 
-import { NotFoundError, ConflictError } from "../../helperFunctions/apiError.js";
+import {
+  NotFoundError,
+  ConflictError,
+} from "../../helperFunctions/apiError.js";
 import { ProductRepository } from "./product.repository.js";
 import { CategoryRepository } from "../../categories/category.repository.js";
+import { buildMeta, getPagination } from "../../common/pagination.js";
 
 class ProductService {
   constructor(repository, categoryRepository) {
@@ -18,9 +22,8 @@ class ProductService {
 
   // ===== paginated list (+ optional category filter) =====
   async findAll(query = {}) {
-    const page = Math.max(parseInt(query.page, 10) || 1, 1);
-    const limit = Math.min(Math.max(parseInt(query.limit, 10) || 10, 1), 100);
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = getPagination(query);
+
     const searchColumn = "name";
 
     const { data, total } = await this.productRepository.findAll({
@@ -47,7 +50,7 @@ class ProductService {
   }
 
   async update(id, data) {
-    const updated = await this.productRepository.patch(id, data);
+    const updated = await this.productRepository.patch(id, data, true);
 
     if (!updated) {
       throw new NotFoundError("product not found");

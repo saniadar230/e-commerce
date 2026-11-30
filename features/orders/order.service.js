@@ -114,7 +114,10 @@ export class OrderService {
       if (!cart) throw new NotFoundError("Cart not found");
 
 
-      const cartProducts = await this.cartRepository.findCartProductsWithoutPagination(client, cart.id);
+      const cartProducts = await this.cartRepository.findCartProductsWithoutPagination(
+        cart.id,
+        client
+      );
       if (cartProducts.length === 0) throw new NotFoundError("No products were found in the cart")
 
       // 3. Validate stock and compute prices

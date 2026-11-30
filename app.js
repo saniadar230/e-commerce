@@ -122,15 +122,8 @@ app.use((err, req, res, next) => {
   if (!isKnown) console.error(err);
 
   return res.status(err.statusCode || 500).json({
-    type: "about:blank",
-    status: err.statusCode || 500,
-    //A short, human-readable summary of the problem type. It should not change from occurrence to occurrence of the problem, except for purposes of localization.
-    title: err.title || "Internal Server Error",
-    //  A human-readable explanation specific to this occurrence of the problem.
-    detail: err.message,
-    // A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.
-    instance: req.originalUrl,
-    // An array of error details to accompany a problem details response.
+    success: false,
+    message: err.message || "Internal Server Error",
     errors: err.errors || [],
   });
 });

@@ -1,9 +1,7 @@
 // order.service.js
 import withTransaction from "../../helperFunctions/withTransaction.js";
 import stripe from "../../config/stripe.js";
-import {
-  removeResponseFields,
-} from "../../helperFunctions/helperFunctions.js";
+import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 import { getPagination, buildMeta } from "../../common/pagination.js";
 import CartRepository from "../cart/cart.repository.js";
 import {
@@ -37,10 +35,19 @@ export class OrderService {
     this.#assertPageInRange(pageNo, pageSize, totalRecords);
 
     const { limit, offset } = getPagination(pageNo, pageSize);
-    const orders = await this.orderRepository.findAll(sortBy, limit, offset, customer_id);
+    const orders = await this.orderRepository.findAll(
+      sortBy,
+      limit,
+      offset,
+      customer_id
+    );
 
     return {
-      pagination: buildMeta({ page: pageNo, limit: pageSize, total: totalRecords }),
+      pagination: buildMeta({
+        page: pageNo,
+        limit: pageSize,
+        total: totalRecords,
+      }),
       data: removeResponseFields(orders),
     };
   }
@@ -78,7 +85,7 @@ export class OrderService {
 
   // ---------- CREATE ORDER ----------
   #priceCartLines(rows) {
-    console.log(rows)
+    console.log(rows);
     let totalCents = 0;
 
     const items = rows.map((row) => {
@@ -101,24 +108,65 @@ export class OrderService {
   }
 
   // before creating order -- customer should exist
-  async createOrder(customerId, status, customerName, customerEmail, customerPhoneNum, delivery_address, paymentType) {
+  async createOrder(
+    customerId,
+    status,
+    customerName,
+    customerEmail,
+    customerPhoneNum,
+    delivery_address,
+    paymentType,
+    idempotencyKey
+  ) {
     const repo = this.orderRepository;
 
+    // 1. Check for key
+    const result = await repo.findIdempotencyKey(idempotencyKey);
+    console.log(result);
+    if (result?.key) {
+      const order = await repo.findById(result.order_id);
+      const items = await repo.findItems(result.order_id);
+      return {
+        order_id: order.id,
+        payment_type: order.paymentType,
+        status: order.status,
+        created_at: order.created_at,
+        total_amount: order.total_amount,
+        items,
+      };
+    }
+
     return withTransaction(async (client) => {
-      // 1. Customer, region and cart checks
+      // 2. Customer and cart checks
       if (!(await repo.lockCustomer(client, customerId)))
         throw new NotFoundError("Customer not found");
+
+      // any request that committed while we waited is now visible
+      const again = await repo.findIdempotencyKey(idempotencyKey, client);
+      if (again?.key) {
+        const order = await repo.findById(orderId);
+        const items = await repo.findItemsByOrderId(orderId, client);
+        return {
+          order_id: order.id,
+          payment_type: order.paymentType,
+          status: order.status,
+          created_at: order.created_at,
+          total_amount: order.total_amount,
+          items,
+        };
+      }
 
       // Lock the cart once so nobody else can check it out twice
       const cart = await repo.lockActiveCart(client, customerId);
       if (!cart) throw new NotFoundError("Cart not found");
 
-
-      const cartProducts = await this.cartRepository.findCartProductsWithoutPagination(
-        cart.id,
-        client
-      );
-      if (cartProducts.length === 0) throw new NotFoundError("No products were found in the cart")
+      const cartProducts =
+        await this.cartRepository.findCartProductsWithoutPagination(
+          cart.id,
+          client
+        );
+      if (cartProducts.length === 0)
+        throw new NotFoundError("No products were found in the cart");
 
       // 3. Validate stock and compute prices
       const { items, totalCents } = this.#priceCartLines(cartProducts);
@@ -127,7 +175,15 @@ export class OrderService {
 
       // 4. Order + payment + items (prices snapshotted)
       const order = await repo.insertOrder(
-        client, customerId, "unpaid", totalCents, customerName, customerEmail, customerPhoneNum, delivery_address, paymentType
+        client,
+        customerId,
+        "unpaid",
+        totalCents,
+        customerName,
+        customerEmail,
+        customerPhoneNum,
+        delivery_address,
+        paymentType
       );
       await repo.insertItems(client, order.id, items);
 
@@ -145,6 +201,8 @@ export class OrderService {
       // 6. Close the cart so it can't be checked out again
       await repo.markCartConverted(client, cart.id);
 
+      await repo.insertOrderIdempotencyKey(client, idempotencyKey, order.id);
+
       return {
         order_id: order.id,
         payment_type: order.paymentType,
@@ -156,17 +214,14 @@ export class OrderService {
     });
   }
 
-
   async updateOrderStatus(orderId, status) {
-    // instance creation of repo 
+    // instance creation of repo
     const repo = this.orderRepository;
     // db call
-    const updated = await repo.updateOrderStatus(orderId, status)
+    const updated = await repo.updateOrderStatus(orderId, status);
     if (!updated) {
-      throw new NotFoundError("order not found")
+      throw new NotFoundError("order not found");
     }
-    return updated
+    return updated;
   }
 }
-
-

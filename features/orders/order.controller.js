@@ -4,7 +4,6 @@ import { OrderService } from "./order.service.js";
 import { OrderRepository } from "./order.repository.js";
 import CartRepository from "../cart/cart.repository.js";
 
-
 export class OrderController {
   constructor(orderService) {
     this.orderService = orderService;
@@ -13,8 +12,19 @@ export class OrderController {
   // Admin
   getAllOrders = async (req, res) => {
     const { pageNo, pageSize, sortBy, customer_id } = req.query;
-    const result = await this.orderService.getAllOrders(pageNo, pageSize, sortBy, customer_id);
-    return successReponse(res, result.data, 200, "Orders were retrieved successfully", result.pagination);
+    const result = await this.orderService.getAllOrders(
+      pageNo,
+      pageSize,
+      sortBy,
+      customer_id
+    );
+    return successReponse(
+      res,
+      result.data,
+      200,
+      "Orders were retrieved successfully",
+      result.pagination
+    );
   };
 
   getOrderById = async (req, res) => {
@@ -24,11 +34,28 @@ export class OrderController {
 
   // Customer
   createOrder = async (req, res) => {
-    const { customerId, status, customerName, customerEmail, customerPhoneNum, delivery_address, paymentType } = req.body;
-    const result = await this.orderService.createOrder(customerId, status, customerName, customerEmail, customerPhoneNum, delivery_address, paymentType);
+    const {
+      customerId,
+      status,
+      customerName,
+      customerEmail,
+      customerPhoneNum,
+      delivery_address,
+      paymentType,
+    } = req.body;
+    const idempotencyKey = req.get("Idempotency-Key");
+    const result = await this.orderService.createOrder(
+      customerId,
+      status,
+      customerName,
+      customerEmail,
+      customerPhoneNum,
+      delivery_address,
+      paymentType,
+      idempotencyKey
+    );
     return successReponse(res, result, 201, "Order was created successfully");
   };
-
 
   // patch endpoint only for status from unpaid to paid
 
@@ -36,24 +63,41 @@ export class OrderController {
     const result = await this.orderService.updateOrderStatus(
       req.params.orderId,
       req.body.status
-    )
+    );
 
-    return successReponse(res, result, 200, "order status was updated")
-  }
+    return successReponse(res, result, 200, "order status was updated");
+  };
 
   getCustomerOrders = async (req, res) => {
     const { customer_id, pageNo, pageSize, sortBy } = req.query;
-    const result = await this.orderService.getCustomerOrders(customer_id, pageNo, pageSize, sortBy);
-    return successReponse(res, result.data, 200, "Orders were retrieved successfully", result.pagination);
+    const result = await this.orderService.getCustomerOrders(
+      customer_id,
+      pageNo,
+      pageSize,
+      sortBy
+    );
+    return successReponse(
+      res,
+      result.data,
+      200,
+      "Orders were retrieved successfully",
+      result.pagination
+    );
   };
 
   getCustomerOrderById = async (req, res) => {
-    const result = await this.orderService.getOrderById(req.params.orderId, req.query.customer_id);
+    const result = await this.orderService.getOrderById(
+      req.params.orderId,
+      req.query.customer_id
+    );
     return successReponse(res, result, 200, "Order was retrieved successfully");
   };
 
   cancelOrder = async (req, res) => {
-    const result = await this.orderService.cancelOrder(req.params.orderId, req.body.customer_id);
+    const result = await this.orderService.cancelOrder(
+      req.params.orderId,
+      req.body.customer_id
+    );
     return successReponse(res, result, 200, "Order was cancelled");
   };
 }

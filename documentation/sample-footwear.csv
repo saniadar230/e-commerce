@@ -1,0 +1,9 @@
+product_name,description,base_price,image_url,variant_price,quantity,attributes
+Trail Runner Sneaker,Lightweight sneaker with a breathable mesh upper,6800,https://example.com/trail-runner.jpg,6800,12,size:7|color:Black
+Trail Runner Sneaker,Lightweight sneaker with a breathable mesh upper,6800,https://example.com/trail-runner.jpg,6800,10,size:8|color:Black
+Trail Runner Sneaker,Lightweight sneaker with a breathable mesh upper,6800,https://example.com/trail-runner.jpg,6900,8,size:9|color:Black
+Trail Runner Sneaker,Lightweight sneaker with a breathable mesh upper,6800,https://example.com/trail-runner.jpg,6900,7,size:8|color:Blue
+Canvas Slip-On Shoe,Everyday canvas slip-on with a flexible sole,4200,https://example.com/canvas-slip-on.jpg,4200,9,size:7|color:White
+Canvas Slip-On Shoe,Everyday canvas slip-on with a flexible sole,4200,https://example.com/canvas-slip-on.jpg,4200,8,size:8|color:White
+Canvas Slip-On Shoe,Everyday canvas slip-on with a flexible sole,4200,https://example.com/canvas-slip-on.jpg,4200,5,size:9|color:White
+Canvas Slip-On Shoe,Everyday canvas slip-on with a flexible sole,4200,https://example.com/canvas-slip-on.jpg,4300,6,size:8|color:Red

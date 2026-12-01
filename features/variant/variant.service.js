@@ -98,14 +98,10 @@ class VariantService {
   async #ensureUniqueCombinations(productId, newAttributes) {
     const variants = await this.variantRepository.findByProductId(productId);
 
-    const combinations = new Set();
-
     const newCombination = newAttributes
       .map((attr) => `${attr.name.toLowerCase()}:${attr.value.toLowerCase()}`)
       .sort()
       .join("|");
-
-    console.log(newCombination);
 
     for (const variant of variants) {
       const attributes =

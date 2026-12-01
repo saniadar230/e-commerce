@@ -1,0 +1,4 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Test Variant Set,One product with several variants,https://example.com/csv-variant-set.jpg,3000,3000,10,size:Small|color:Blue
+CSV Test Variant Set,One product with several variants,https://example.com/csv-variant-set.jpg,3000,3000,8,size:Medium|color:Blue
+CSV Test Variant Set,One product with several variants,https://example.com/csv-variant-set.jpg,3000,3200,6,size:Large|color:Blue

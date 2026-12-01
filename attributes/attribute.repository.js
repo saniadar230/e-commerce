@@ -18,6 +18,17 @@ export class AttributeRepository extends BaseRepository {
     return result.rows;
   }
 
+  async createAttributesWithClient(client, variant_id, { name, value }) {
+    const result = await client.query(
+      `INSERT INTO ${this.tableName} (variant_id, name, value)
+       VALUES ($1, $2, $3)
+       RETURNING id, name, value`,
+      [variant_id, name, value]
+    );
+
+    return result.rows[0];
+  }
+
   // override create --don't use from base repository
   async create(data) {
     const sql = `insert into ${this.tableName} (variant_id,name, value) values ($1, $2, $3) RETURNING *`;

@@ -1,0 +1,3 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Test Product Alpha,First product in multi-product import,https://example.com/csv-alpha.jpg,1200,1200,8,material:Cotton
+CSV Test Product Beta,Second product in multi-product import,https://example.com/csv-beta.jpg,2400,2500,5,capacity:500ml

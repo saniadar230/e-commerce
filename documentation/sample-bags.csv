@@ -1,0 +1,9 @@
+product_name,description,base_price,image_url,variant_price,quantity,attributes
+Everyday Canvas Backpack,Durable canvas backpack with padded laptop sleeve,5200,https://example.com/canvas-backpack.jpg,5200,11,material:Cotton Canvas|color:Olive
+Everyday Canvas Backpack,Durable canvas backpack with padded laptop sleeve,5200,https://example.com/canvas-backpack.jpg,5200,9,material:Cotton Canvas|color:Black
+Everyday Canvas Backpack,Durable canvas backpack with padded laptop sleeve,5200,https://example.com/canvas-backpack.jpg,5900,6,material:Waxed Canvas|color:Olive
+Everyday Canvas Backpack,Durable canvas backpack with padded laptop sleeve,5200,https://example.com/canvas-backpack.jpg,5900,5,material:Waxed Canvas|color:Black
+Crossbody Travel Bag,Compact crossbody bag with adjustable strap,3600,https://example.com/crossbody-bag.jpg,3600,14,capacity:2L|color:Black
+Crossbody Travel Bag,Compact crossbody bag with adjustable strap,3600,https://example.com/crossbody-bag.jpg,3600,10,capacity:3L|color:Black
+Crossbody Travel Bag,Compact crossbody bag with adjustable strap,3600,https://example.com/crossbody-bag.jpg,3750,9,capacity:2L|color:Sand
+Crossbody Travel Bag,Compact crossbody bag with adjustable strap,3600,https://example.com/crossbody-bag.jpg,3750,7,capacity:3L|color:Sand

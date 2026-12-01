@@ -1,0 +1,2 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Test Invalid Attribute Syntax,Malformed attribute pair should fail parsing,https://example.com/csv-invalid-attribute.jpg,1700,1700,4,size:Small|color

@@ -1,0 +1,2 @@
+product_name,description,image_url,base_price,variant_price,quantity
+CSV Test Missing Column,This row is missing attributes,https://example.com/csv-missing.jpg,1000,1000,5

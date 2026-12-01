@@ -1,0 +1,9 @@
+product_name,description,base_price,image_url,variant_price,quantity,attributes
+Insulated Travel Mug,Double-wall stainless steel mug with a secure lid,2400,https://example.com/travel-mug.jpg,2400,18,capacity:350ml|color:Silver
+Insulated Travel Mug,Double-wall stainless steel mug with a secure lid,2400,https://example.com/travel-mug.jpg,2400,14,capacity:500ml|color:Silver
+Insulated Travel Mug,Double-wall stainless steel mug with a secure lid,2400,https://example.com/travel-mug.jpg,2550,12,capacity:350ml|color:Forest Green
+Insulated Travel Mug,Double-wall stainless steel mug with a secure lid,2400,https://example.com/travel-mug.jpg,2550,9,capacity:500ml|color:Forest Green
+Linen Cushion Cover,Textured linen-blend cushion cover with a zipper,1800,https://example.com/linen-cushion.jpg,1800,20,size:45x45cm|color:Natural
+Linen Cushion Cover,Textured linen-blend cushion cover with a zipper,1800,https://example.com/linen-cushion.jpg,1800,16,size:50x50cm|color:Natural
+Linen Cushion Cover,Textured linen-blend cushion cover with a zipper,1800,https://example.com/linen-cushion.jpg,1800,13,size:45x45cm|color:Terracotta
+Linen Cushion Cover,Textured linen-blend cushion cover with a zipper,1800,https://example.com/linen-cushion.jpg,1950,10,size:50x50cm|color:Terracotta

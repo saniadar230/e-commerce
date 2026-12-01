@@ -1,0 +1,2 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Test Single Product,Single variant import sample,https://example.com/csv-single.jpg,1999,1999,10,size:Medium|color:Black

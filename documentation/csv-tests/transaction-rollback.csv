@@ -1,0 +1,3 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Rollback Valid Product,Valid row inserted before the failing row,https://example.com/csv-rollback-valid.jpg,2100,2100,5,material:Cotton
+CSV Rollback Failing Product,Attribute name exceeds the database column limit,https://example.com/csv-rollback-fail.jpg,2200,2200,4,xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx:value

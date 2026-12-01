@@ -1,0 +1,9 @@
+product_name,description,base_price,image_url,variant_price,quantity,attributes
+Bluetooth Headphones,Wireless over-ear headphones with noise isolation,8900,https://example.com/bluetooth-headphones.jpg,8900,15,color:Black|connectivity:Bluetooth 5.3
+Bluetooth Headphones,Wireless over-ear headphones with noise isolation,8900,https://example.com/bluetooth-headphones.jpg,8900,11,color:White|connectivity:Bluetooth 5.3
+Bluetooth Headphones,Wireless over-ear headphones with noise isolation,8900,https://example.com/bluetooth-headphones.jpg,9400,8,color:Black|connectivity:Bluetooth 5.4
+Bluetooth Headphones,Wireless over-ear headphones with noise isolation,8900,https://example.com/bluetooth-headphones.jpg,9400,7,color:Blue|connectivity:Bluetooth 5.4
+Portable SSD,Compact external solid-state drive,14500,https://example.com/portable-ssd.jpg,14500,10,capacity:500GB|interface:USB-C
+Portable SSD,Compact external solid-state drive,14500,https://example.com/portable-ssd.jpg,14500,8,capacity:1TB|interface:USB-C
+Portable SSD,Compact external solid-state drive,14500,https://example.com/portable-ssd.jpg,15900,6,capacity:2TB|interface:USB-C
+Portable SSD,Compact external solid-state drive,14500,https://example.com/portable-ssd.jpg,14800,5,capacity:1TB|interface:USB-A

@@ -76,6 +76,17 @@ export class VariantRepository extends BaseRepository {
     return result.rows[0];
   }
 
+  async createVariantWithClient(client, product_id, { price, quantity }) {
+    const result = await client.query(
+      `INSERT INTO variants (product_id, price, quantity)
+       VALUES($1, $2, $3)
+       RETURNING id, price, quantity`,
+      [product_id, price, quantity]
+    );
+
+    return result.rows[0];
+  }
+
   async findByProductId(productId) {
     const sql = `select * from ${this.tableName} where product_id = $1 order by id`;
     const result = await pool.query(sql, [productId]);

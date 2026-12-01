@@ -1,0 +1,3 @@
+product_name,description,image_url,base_price,variant_price,quantity,attributes
+CSV Test Duplicate Variants,Repeated size and color combination,https://example.com/csv-duplicate.jpg,1800,1800,5,size:Small|color:Red
+CSV Test Duplicate Variants,Repeated size and color combination,https://example.com/csv-duplicate.jpg,1800,1850,7,color:Red|size:Small

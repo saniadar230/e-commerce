@@ -1,0 +1,31 @@
+product_name,description,base_price,image_url,variant_price,quantity,attributes
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1500,10,size:Small|color:Black
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1500,8,size:Medium|color:Black
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1600,6,size:Large|color:Black
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1600,7,size:Small|color:White
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1600,5,size:Medium|color:White
+Classic Cotton T-Shirt,Soft 100% cotton crew-neck T-shirt,1500,https://example.com/classic-tshirt.jpg,1700,4,size:Large|color:White
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3200,12,size:Small|color:Charcoal
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3200,9,size:Medium|color:Charcoal
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3400,7,size:Large|color:Charcoal
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3300,8,size:Small|color:Navy
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3300,6,size:Medium|color:Navy
+Pullover Hoodie,Midweight fleece hoodie with a front pocket,3200,https://example.com/pullover-hoodie.jpg,3500,5,size:Large|color:Navy
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4500,8,size:Small|color:Indigo
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4500,6,size:Medium|color:Indigo
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4700,5,size:Large|color:Indigo
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4600,7,size:Small|color:Black
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4600,5,size:Medium|color:Black
+Classic Denim Jeans,Straight-fit denim jeans with five-pocket styling,4500,https://example.com/classic-denim-jeans.jpg,4800,3,size:Large|color:Black
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2200,11,size:Small|color:White
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2200,9,size:Medium|color:White
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2300,6,size:Large|color:White
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2250,10,size:Small|color:Forest Green
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2250,7,size:Medium|color:Forest Green
+Everyday Cotton Polo,Classic pique polo shirt with a two-button collar,2200,https://example.com/everyday-cotton-polo.jpg,2400,4,size:Large|color:Forest Green
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,5800,6,size:Small|color:Black
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,5800,5,size:Medium|color:Black
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,6100,4,size:Large|color:Black
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,6000,5,size:Small|color:Olive
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,6000,4,size:Medium|color:Olive
+Lightweight Zip Jacket,Water-resistant jacket with a full-length zipper,5800,https://example.com/lightweight-zip-jacket.jpg,6300,3,size:Large|color:Olive

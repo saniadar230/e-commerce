@@ -32,6 +32,19 @@ class CartController {
     );
   };
 
+  createCart = async (req, res) => {
+    const { customer_id } = req.body;
+
+    const { data } = await this.cartService.createCart(customer_id);
+
+    return successReponse(
+      res,
+      { cart: removeResponseFields(data) },
+      200,
+      "Cart retrieved successfully!"
+    );
+  };
+
   getCartById = async (req, res) => {
     const { cartId } = req.params;
 

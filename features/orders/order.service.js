@@ -92,14 +92,14 @@ export class OrderService {
         throw new ConflictError(`Insufficient stock for ${row.name}`);
       }
 
-      const unitPrice = Number(row.variantprice);
+      const unitPrice = Number(row.variant_price);
       totalCents += unitPrice * row.cart_product_quantity;
 
       return {
         variant_id: row.variant_id,
-        product_name: row.productname,
+        product_name: row.product_name,
         quantity: row.cart_product_quantity,
-        unit_price: row.variantprice,
+        unit_price: row.variant_price,
       };
     });
 

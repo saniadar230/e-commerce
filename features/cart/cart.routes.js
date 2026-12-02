@@ -19,6 +19,12 @@ adminCartRouter.get(
   cartController.getAllCarts
 );
 
+cartRouter.post(
+  "/",
+  validate(getCartSchema, "body"),
+  cartController.createCart
+)
+
 cartRouter.get(
   "/current",
   validate(getCartSchema, "query"),

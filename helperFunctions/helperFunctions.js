@@ -17,8 +17,6 @@ export const removeResponseFields = (data) => {
     "updated_by",
   ];
 
-  console.log(data, "------------")
-
   if (Array.isArray(newUpdatedArr)) {
     for (let i = 0; i < newUpdatedArr.length; i++) {
       for (let j = 0; j < fieldsToRemove.length; j++) {

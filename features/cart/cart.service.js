@@ -61,6 +61,23 @@ class CartService {
     return { data: { cart_id: id, ...cartFields, items } };
   }
 
+
+  async createCart(customer_id) {
+    // -- step 1: customer must exist
+    await this.#assertCustomerExists(customer_id);
+
+    // -- step 2: get the active cart id (new or existing)
+    const { id } = await this.cartRepository.create(customer_id);
+
+    // -- step 3: load the cart and its items (empty for a new cart)
+    const foundCart = await this.cartRepository.findById(id);
+    const items = await this.cartRepository.findCartProductsWithoutPagination(id);
+
+    // -- step 4: same response shape in both cases
+    const { id: cartId, ...cartFields } = foundCart;
+    return { data: { cart_id: cartId, ...cartFields, items } };
+  }
+
   async getCartById(cart_id) {
     const cart = await this.cartRepository.findCartById(cart_id);
     if (!cart) throw new NotFoundError("Cart not found");

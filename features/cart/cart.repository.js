@@ -36,16 +36,89 @@ class CartRepository extends BaseRepository {
     return result.rows[0] ?? null;
   }
 
+  async findAll({
+    limit = 10,
+    offset = 0,
+    customerId = null,
+    search = "",
+    sortBy = "asc",
+  } = {}) {
+    // whitelist the direction, because ORDER BY can't use a placeholder
+    const direction = sortBy.toUpperCase() === "DESC" ? "DESC" : "ASC";
+
+    // -- query 1: rows of this page
+    const dataSql = `
+      SELECT * FROM ${this.tableName}
+      WHERE ($1::uuid IS NULL OR customer_id = $1)
+      ORDER BY id ${direction}
+      LIMIT $2 OFFSET $3
+    `;
+
+    // -- query 2: total rows matching the same filter
+    const countSql = `
+      SELECT COUNT(*) FROM ${this.tableName}
+      WHERE ($1::uuid IS NULL OR customer_id = $1::uuid)
+    `;
+
+    const [dataResult, countResult] = await Promise.all([
+      pool.query(dataSql, [customerId, limit, offset]),
+      pool.query(countSql, [customerId]),
+    ]);
+
+    const carts = dataResult.rows;
+    if (carts.length === 0) {
+      return { data: carts, total: Number(countResult.rows[0].count) };
+    }
+
+    const data = [];
+    for (const cart of carts) {
+      const itemsResult = await pool.query(
+        `SELECT
+           cp.variant_id,
+           p.name AS product_name,
+           v.price AS variant_price,
+           cp.quantity AS cart_product_quantity
+         FROM cart_products cp
+         JOIN variants v ON v.id = cp.variant_id
+         JOIN products p ON p.id = v.product_id
+         WHERE cp.cart_id = $1
+         ORDER BY cp.created_at, cp.variant_id`,
+        [cart.id]
+      );
+
+      const { id, ...cartFields } = cart;
+      data.push({ cart_id: id, ...cartFields, items: itemsResult.rows });
+    }
+
+    return {
+      data,
+      total: Number(countResult.rows[0].count),
+    };
+  }
+
   // ===== carts =====
   async findActiveCart(customerId, { client = pool, forUpdate = false } = {}) {
     // -- query: the customer's active cart
     const sql = `
-      SELECT id FROM ${this.tableName}
+      SELECT *
+      FROM ${this.tableName}
       WHERE customer_id = $1 AND status = 'active'
       ${forUpdate ? "FOR UPDATE" : ""}
     `;
 
     const result = await client.query(sql, [customerId]);
+    return result.rows[0] ?? null;
+  }
+
+  async findCartById(cartId, { client = pool, forUpdate = false } = {}) {
+    const result = await client.query(
+      `SELECT *
+       FROM ${this.tableName}
+       WHERE id = $1
+       ${forUpdate ? "FOR UPDATE" : ""}`,
+      [cartId]
+    );
+
     return result.rows[0] ?? null;
   }
 
@@ -106,7 +179,11 @@ class CartRepository extends BaseRepository {
   async findCartProductsWithoutPagination(cartId, client = pool) {
     // -- query 1: items of this page
     const dataSql = `
-      SELECT cp.variant_id, p.name as productName, v.price as variantPrice, cp.quantity as cart_product_quantity, v.quantity as variant_stock
+      SELECT
+        cp.variant_id,
+        p.name AS product_name,
+        v.price AS variant_price,
+        cp.quantity AS cart_product_quantity
       FROM cart_products cp
       INNER JOIN variants v ON v.id = cp.variant_id
       INNER JOIN products p ON p.id = v.product_id
@@ -163,3 +240,5 @@ class CartRepository extends BaseRepository {
 }
 
 export default CartRepository;
+
+

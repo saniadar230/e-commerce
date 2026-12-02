@@ -2,35 +2,55 @@ import express from "express";
 import cartController from "./cart.controller.js"; // default export now
 import {
   addCartItemSchema,
+  cartItemParamsSchema,
+  getAllCartsQuerySchema,
   getCartSchema,
-  removeCartItemSchema,
   updateCartItemSchema,
-  variantIdParamSchema,
+  getCartByIdSchema,
 } from "./cart.schema.js";
 import { validate } from "../../middleware/validate.js";
 
+const adminCartRouter = express.Router();
 const cartRouter = express.Router();
 
-cartRouter.get("/", validate(getCartSchema, "body"), cartController.getCart);
+adminCartRouter.get(
+  "/",
+  validate(getAllCartsQuerySchema, "query"),
+  cartController.getAllCarts
+);
+
+cartRouter.get(
+  "/current",
+  validate(getCartSchema, "query"),
+  cartController.getCart
+);
+
+cartRouter.get(
+  "/:cartId",
+  validate(getCartByIdSchema, "params"),
+  cartController.getCartById
+);
 
 cartRouter.post(
-  "/items",
+  "/:cartId/items",
+  validate(getCartByIdSchema, "params"),
   validate(addCartItemSchema, "body"),
   cartController.addCartItem
 );
 
 cartRouter.patch(
-  "/items/:variantId",
-  validate(variantIdParamSchema, "params"),
+  "/:cartId/items/:variantId",
+  validate(cartItemParamsSchema, "params"),
   validate(updateCartItemSchema, "body"),
   cartController.updateCartItem
 );
 
 cartRouter.delete(
-  "/items/:variantId",
-  validate(variantIdParamSchema, "params"),
-  validate(removeCartItemSchema, "body"),
+  "/:cartId/items/:variantId",
+  validate(cartItemParamsSchema, "params"),
   cartController.removeCartItem
 );
 
+export { adminCartRouter };
 export default cartRouter;
+

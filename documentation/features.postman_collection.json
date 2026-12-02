@@ -8,6 +8,7 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
     { "key": "customerId", "value": "550e8400-e29b-41d4-a716-446655440000", "type": "string" },
+    { "key": "cartId", "value": "550e8400-e29b-41d4-a716-446655440004", "type": "string" },
     { "key": "productId", "value": "550e8400-e29b-41d4-a716-446655440001", "type": "string" },
     { "key": "variantId", "value": "550e8400-e29b-41d4-a716-446655440002", "type": "string" },
     { "key": "orderId", "value": "550e8400-e29b-41d4-a716-446655440003", "type": "string" }
@@ -26,10 +27,12 @@
     {
       "name": "Cart",
       "item": [
-        { "name": "Get Cart", "request": { "method": "GET", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart" } },
-        { "name": "Add Cart Item", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"variant_id\": \"{{variantId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items" } },
-        { "name": "Update Cart Item", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items/{{variantId}}" } },
-        { "name": "Remove Cart Item", "request": { "method": "DELETE", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": \"{{customerId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cart/items/{{variantId}}" } }
+        { "name": "List Carts (Admin)", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/carts?customerId={{customerId}}&page=1&limit=10" } },
+        { "name": "Get Current Cart", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/carts/current?customer_id={{customerId}}" } },
+        { "name": "Get Cart By ID", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/carts/{{cartId}}" } },
+        { "name": "Add Cart Item", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"variant_id\": \"{{variantId}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/carts/{{cartId}}/items" } },
+        { "name": "Update Cart Item", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/carts/{{cartId}}/items/{{variantId}}" } },
+        { "name": "Remove Cart Item", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/carts/{{cartId}}/items/{{variantId}}" } }
       ]
     },
     {

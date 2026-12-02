@@ -2,6 +2,7 @@ import withTransaction from "../../helperFunctions/withTransaction.js";
 import {
   ConflictError,
   NotFoundError,
+  ValidationError,
 } from "../../helperFunctions/apiError.js";
 import CartRepository from "./cart.repository.js";
 import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust path
@@ -45,34 +46,77 @@ class CartService {
     // 1. Find the active cart
     const cart = await this.cartRepository.findActiveCart(customer_id);
 
-    // no cart yet = empty cart, not an error
-    if (!cart) return { data: [] };
+    // Keep the response shape stable before and after a cart is created.
+    if (!cart) {
+      return {
+        data: { cart_id: null, customer_id, status: null, items: [] },
+      };
+    }
 
-    // 2. Get the cart's products. The repository returns the rows array directly.
-    const data = await this.cartRepository.findCartProductsWithoutPagination(
+    const items = await this.cartRepository.findCartProductsWithoutPagination(
       cart.id
     );
 
-    return { data };
+    const { id, ...cartFields } = cart;
+    return { data: { cart_id: id, ...cartFields, items } };
+  }
+
+  async getCartById(cart_id) {
+    const cart = await this.cartRepository.findCartById(cart_id);
+    if (!cart) throw new NotFoundError("Cart not found");
+
+    const items = await this.cartRepository.findCartProductsWithoutPagination(
+      cart.id
+    );
+
+    const { id, ...cartFields } = cart;
+    return { data: { cart_id: id, ...cartFields, items } };
+  }
+
+  async getAllCarts(query = {}) {
+    // page / limit / offset math lives in one place
+    const { page, limit, offset } = getPagination(query);
+    const { customer_id, customerId, search = "", sortBy = "asc" } = query;
+
+    const { data, total } = await this.cartRepository.findAll({
+      limit,
+      offset,
+      customerId: customerId ?? customer_id,
+      search,
+      sortBy,
+    });
+
+    const meta = buildMeta({ page, limit, total });
+
+    // an empty result on page 1 is fine; only reject pages past the end
+    if (total > 0 && page > meta.totalPages)
+      throw new ValidationError(
+        `Page number cannot be greater than total number of pages: ${meta.totalPages}`
+      );
+
+    return { data, meta };
   }
 
   // ===== add cart item =====
-  async addCartItem(variant_id, customer_id) {
+  async addCartItem(cart_id, variant_id) {
     return withTransaction(async (client) => {
-      // 1. Customer exists and is not deleted
+      const cart = await this.cartRepository.findCartById(cart_id, {
+        client,
+        forUpdate: true,
+      });
+      if (!cart) throw new NotFoundError("Cart not found");
+      if (cart.status !== "active") {
+        throw new ConflictError("Cannot add items to an inactive cart");
+      }
 
-      await this.#assertCustomerExists(customer_id, { client, forShare: true });
-      // 2. Variant exists and is not deleted
+      // Check the variant while holding a share lock so stock stays valid
+      // through the item insert.
       const variant = await this.#getVariantOrThrow(variant_id, { client });
       if (variant.quantity < 1) {
         throw new ConflictError("Variant is out of stock");
       }
 
-      // 3. Find or create the active cart
-      const cart = await this.cartRepository.create(customer_id, { client });
-      const cart_id = cart.id;
-
-      // 4. Insert the item or increment quantity atomically
+      // Insert the item or increment its quantity atomically.
       const item = await this.cartRepository.addItem(
         cart_id,
         variant_id,
@@ -92,12 +136,18 @@ class CartService {
   }
 
   // ===== update item =====
-  async updateCartItem(variant_id, customer_id, quantity) {
+  async updateCartItem(cart_id, variant_id, quantity) {
     return withTransaction(async (client) => {
-      // 1. Customer exists and is not deleted
-      await this.#assertCustomerExists(customer_id, { client });
+      const cart = await this.cartRepository.findCartById(cart_id, {
+        client,
+        forUpdate: true,
+      });
+      if (!cart) throw new NotFoundError("Cart not found");
+      if (cart.status !== "active") {
+        throw new ConflictError("Cannot update an inactive cart");
+      }
 
-      // 2. Variant exists and is not deleted
+      // Verify the variant exists and hold its stock stable for this update.
       const variant = await this.#getVariantOrThrow(variant_id, { client });
 
       if (quantity > variant.quantity) {
@@ -106,11 +156,7 @@ class CartService {
         );
       }
 
-      // 3. Active cart (locked)
-      const cart = await this.#getActiveCartOrThrow(customer_id, { client });
-      const cart_id = cart.id;
-
-      // 4a. quantity 0 removes the item, nothing left to return
+      // Quantity 0 removes the item.
       if (quantity === 0) {
         const removed = await this.cartRepository.removeItem(
           cart_id,
@@ -142,30 +188,33 @@ class CartService {
   }
 
   // ===== remove item =====
-  async removeCartItem(variant_id, customer_id) {
-    // 1. Customer exists and is not deleted
-    await this.#assertCustomerExists(customer_id);
+  async removeCartItem(cart_id, variant_id) {
+    return withTransaction(async (client) => {
+      const cart = await this.cartRepository.findCartById(cart_id, {
+        client,
+        forUpdate: true,
+      });
+      if (!cart) throw new NotFoundError("Cart not found");
+      if (cart.status !== "active") {
+        throw new ConflictError("Cannot remove items from an inactive cart");
+      }
 
-    // 2. Variant exists and is not deleted
-    await this.#getVariantOrThrow(variant_id);
+      const item = await this.cartRepository.removeItem(cart_id, variant_id, {
+        client,
+      });
+      if (!item) throw new NotFoundError("Cart item not found");
 
-    // 3. Find the active cart
-    const cart = await this.#getActiveCartOrThrow(customer_id);
-    const cart_id = cart.id;
+      await this.cartRepository.touch(cart_id, { client });
+      const items = await this.cartRepository.findCartProductsWithoutPagination(
+        cart_id,
+        client
+      );
 
-    // 4. Delete the variant from the cart
-    const item = await this.cartRepository.removeItem(cart_id, variant_id);
-
-    if (!item) throw new NotFoundError("Cart item not found");
-
-    await this.cartRepository.touch(cart_id);
-
-    const items = await this.cartRepository.findCartProductsWithoutPagination(
-      cart_id
-    );
-
-    return { cart_id, items };
+      return { cart_id, items };
+    });
   }
 }
 
 export default CartService;
+
+

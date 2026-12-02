@@ -1,13 +1,13 @@
 import express from "express";
 import customerRouter from "./features/customers/customer.routes.js";
-import cartRouter from "./features/cart/cart.routes.js";
+import cartRouter, { adminCartRouter } from "./features/cart/cart.routes.js";
 import {
   customerPaymentRouter,
   adminPaymentRouter,
   stripeWebhookRouter,
 } from "./payments/payment.routes.js";
 import { customerOrderRouter } from "./features/orders/order.routes.js";
-import cors from 'cors'
+import cors from "cors";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -22,12 +22,11 @@ import productRouter from "./features/products/product.routes.js";
 import attributeRoutes from "./attributes/attribute.routes.js";
 import attributeValueRoutes from "./attributes/attributeValue.routes.js";
 
-import variantRoutes from "./features/variant/variant.routes.js"
+import variantRoutes from "./features/variant/variant.routes.js";
 
 import regionRoutes from "./regions/region.routes.js";
 import promotionRoutes from "./promotions/promotion.routes.js";
 import campaignRoutes from "./campaigns/campaign.routes.js";
-
 
 const app = express();
 
@@ -37,15 +36,19 @@ app.use(
   stripeWebhookRouter
 );
 
-app.use(cors({ origin: 'http://localhost:5173' }))
+app.use(cors({ origin: "http://localhost:5173" }));
 
-app.use(express.json({
-  limit: '100kb'
-}));
+app.use(
+  express.json({
+    limit: "100kb",
+  })
+);
 
 // Customer Routes
 app.use("/customers", customerRouter);
-app.use("/cart", cartRouter);
+app.use("/carts", adminCartRouter);
+app.use("/carts", cartRouter);
+
 app.use("/customer", customerPaymentRouter);
 app.use("/admin", adminPaymentRouter);
 app.use("/orders", customerOrderRouter);
@@ -57,9 +60,7 @@ app.use("/products", productRouter);
 app.use("/attributes", attributeRoutes);
 app.use("/attribute-values", attributeValueRoutes);
 
-
-
-app.use("/variants", variantRoutes)
+app.use("/variants", variantRoutes);
 
 app.use("/regions", regionRoutes);
 app.use("/promotions", promotionRoutes);
@@ -83,7 +84,9 @@ const mapDbError = (err) => {
     case "23503":
       // DELETE case: other rows still point to this one
       if (err.detail?.includes("still referenced")) {
-        return new ConflictError("Cannot delete: this record is used by other records");
+        return new ConflictError(
+          "Cannot delete: this record is used by other records"
+        );
       }
       // INSERT / UPDATE case: the parent row doesn't exist
       return new NotFoundError("A related record does not exist");
@@ -103,8 +106,6 @@ const mapDbError = (err) => {
       return err;
   }
 };
-
-
 
 app.use((err, req, res, next) => {
   // if the response already started, express must handle it
@@ -131,3 +132,5 @@ app.use((err, req, res, next) => {
 app.listen(process.env.PORT, () => {
   console.log(`Server is listening on PORT: ${process.env.PORT}`);
 });
+
+

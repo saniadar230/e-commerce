@@ -1,6 +1,5 @@
 // order.service.js
 import withTransaction from "../../helperFunctions/withTransaction.js";
-import stripe from "../../config/stripe.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 import { getPagination, buildMeta } from "../../common/pagination.js";
 import CartRepository from "../cart/cart.repository.js";

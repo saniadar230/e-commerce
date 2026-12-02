@@ -20,6 +20,14 @@ const variantId = Joi.string()
     "any.required": "Variant ID is required",
   });
 
+const cartId = Joi.string()
+  .guid({ version: ["uuidv4"] })
+  .required()
+  .messages({
+    "string.guid": "Cart ID must be a valid UUIDv4",
+    "any.required": "Cart ID is required",
+  });
+
 export const getCartSchema = Joi.object({
   customer_id: customerId,
 })
@@ -30,13 +38,27 @@ export const getCartSchema = Joi.object({
     "any.required": "Request body is required",
   });
 
+export const getAllCartsQuerySchema = Joi.object({
+  customer_id: customerId.optional(),
+  customerId: customerId.optional(),
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(10),
+}).oxor("customer_id", "customerId");
+
+export const getCartByIdSchema = Joi.object({
+  cartId,
+});
+
+export const cartItemParamsSchema = Joi.object({
+  cartId,
+  variantId,
+});
+
 export const addCartItemSchema = Joi.object({
-  customer_id: customerId,
   variant_id: variantId,
 });
 
 export const updateCartItemSchema = Joi.object({
-  customer_id: customerId,
   quantity: Joi.number().integer().min(0).max(10).required().messages({
     "number.base": "Quantity must be a number",
     "number.integer": "Quantity must be an integer",
@@ -53,3 +75,4 @@ export const removeCartItemSchema = Joi.object({
 export const variantIdParamSchema = Joi.object({
   variantId,
 });
+

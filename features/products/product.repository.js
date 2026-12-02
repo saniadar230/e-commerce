@@ -31,6 +31,9 @@ export class ProductRepository extends BaseRepository {
   }
 
   // returns the names (from the given list) that already exist in the products table
+  // it receives names, it returns map something so im suspecting its returning rows but how rows
+  // 
+  // 
   async findExistingNames(names) {
     const lowerNames = names.map((n) => n.toLowerCase());
     const { rows } = await pool.query(

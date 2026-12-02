@@ -230,18 +230,24 @@ class ProductService {
     return result;
   }
 
-  async assertProductsDoNotExist(products) {
+  async assertUniqueAndSkipped(products) {
+
+    // don't reject the whole file ---- unique one's should enter and duplicate one's discarded from the file
+
     // ask the DB which of these names are already taken
     const existing = await this.productRepository.findExistingNames(
       products.map((p) => p.name)
     );
 
-    // reject the whole file if any product already exists
-    if (existing.length > 0) {
-      throw new ConflictError(
-        `These products already exist: ${existing.join(", ")}`
-      );
-    }
+    // db is not returning the names(existing == array of items) in lower .lowerCase works on strings -- to maintain consistancy we need to convert it into lower case
+    const dbProducts = existing.map((key) => key.toLowerCase());
+    // dbProducts is an array, products is an array
+    // filter on products that are not in db (dbProducts) -- skip the products that are already in db and keep the one's that are not in db
+    // which are not in db products takee thattt one's
+    const uniqueProducts = products.filter(product => !dbProducts.includes(product.name.toLowerCase()))
+    const skippedProducts = products.filter(product => dbProducts.includes(product.name.toLowerCase()))
+
+    return { uniqueProducts, skippedProducts }
   }
 
   async bulkCreate(data) {
@@ -257,8 +263,9 @@ class ProductService {
     // 4. group rows into products
     const products = this.buildProducts(rows);
 
-    // 5. make sure none of these products are already in the DB
-    await this.assertProductsDoNotExist(products);
+    // 5. make sure only unique colums/products should go in db
+    const { uniqueProducts, skippedProducts } = await this.assertUniqueAndSkipped(products);
+
 
     // 6. save everything in ONE transaction: if anything fails, nothing is saved
     return await withTransaction(async (client) => {
@@ -269,9 +276,10 @@ class ProductService {
           attributesCreated: 0,
         },
         data: [],
+        skipped: [],
       };
 
-      for (const p of products) {
+      for (const p of uniqueProducts) {
         const product = await this.productRepository.createProductWithClient(
           client,
           p
@@ -316,7 +324,8 @@ class ProductService {
         });
       }
 
-      return result;
+      result.skipped = skippedProducts.map((item) => item.name);
+      return result
     });
   }
 

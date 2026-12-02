@@ -37,14 +37,25 @@ class ProductController {
   }
 
   async bulkCreate(req, res, next) {
-    const product = await this.service.bulkCreate(req.file);
+    const result = await this.service.bulkCreate(req.file);
 
-    return successReponse(
-      res,
-      removeResponseFields(product),
-      201,
-      "product created successfully"
-    );
+    const created = result.summary.productsCreated;
+    const skipped = result.skipped.length;
+
+    // pick the message from what actually happened
+    let message;
+    if (created === 0) {
+      message = "no new products created, all products already exist";
+    } else if (skipped > 0) {
+      message = `${created} product(s) created, ${skipped} skipped because they already exist`;
+    } else {
+      message = "products created successfully";
+    }
+
+    // 201 only when something was really created
+    const status = created > 0 ? 201 : 200;
+
+    return successReponse(res, removeResponseFields(result), status, message);
   }
 
   // GET /products?page=1&limit=10&search=abc

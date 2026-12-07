@@ -1,9 +1,13 @@
 import { successReponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
-import CustomerService from "./customer.service.js";
+import customerServiceIns from "./customer.service.js";
 
+
+
+// customerService = new CustomerService() -========== directly passing into the contructor casuing tight coupling
+// Constructor injection: receive the dependency instead of creating it.
 class CustomerController {
-  constructor(customerService = new CustomerService()) {
+  constructor(customerService) {
     this.customerService = customerService;
   }
 
@@ -76,4 +80,5 @@ class CustomerController {
   };
 }
 
-export default new CustomerController();
+const customerController = new CustomerController(customerServiceIns);
+export default customerController;

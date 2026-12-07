@@ -1,5 +1,7 @@
 import pool from "../db/db.js";
 
+
+// gives a callback
 export default async function withTransaction(transactionFn) {
   const client = await pool.connect();
   try {

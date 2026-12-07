@@ -48,9 +48,10 @@ class CartController {
   // ----------- cart item creation
   addCartItem = async (req, res) => {
     const { variant_id } = req.body;
-    const { cartId } = req.params;
+    const { customer_id } = req.body;
+
     const { cart_id, item } = await this.cartService.addCartItem(
-      cartId,
+      customer_id,
       variant_id,
     );
     const { cart_id: _itemCartId, ...itemFields } = item;

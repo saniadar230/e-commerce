@@ -32,8 +32,7 @@ cartRouter.get(
 );
 
 cartRouter.post(
-  "/:cartId/items",
-  validate(getCartByIdSchema, "params"),
+  "/items",
   validate(addCartItemSchema, "body"),
   cartController.addCartItem
 );

@@ -1,6 +1,8 @@
 // order.repository.js
 import pool from "../../db/db.js";
 import { BaseRepository } from "../../common/BaseRepository.js";
+import PaymentRepository from "../payments/payment.repository.js";
+import { randomUUID } from "crypto";
 
 const SORT = { asc: "ASC", desc: "DESC" };
 const direction = (s) => SORT[String(s).toLowerCase()] ?? "ASC";
@@ -68,10 +70,11 @@ export class OrderRepository extends BaseRepository {
     return r.rows[0] ?? null;
   }
 
-  async insertOrderIdempotencyKey(client = pool, key, order_id) {
+  async insertOrderIdempotencyKey(client = pool, order_id) {
+    const id = randomUUID();
     const result = await client.query(
       `INSERT into idempotency_keys (key, order_id) VALUES ($1, $2)`,
-      [key, order_id]
+      [id, order_id]
     );
   }
 
@@ -140,11 +143,13 @@ export class OrderRepository extends BaseRepository {
     customerEmail,
     customerPhoneNum,
     delivery_address,
-    paymentType
+    paymentType,
+    cartId
   ) {
+    console.log(totalCents, "----------------- total cents");
     const r = await this.#db(client).query(
-      `INSERT INTO orders (customer_id, status, total_amount, customer_name,email,phone_number,delivery_address,payment_type)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO orders (customer_id, status, total_amount, customer_name,email,phone_number,delivery_address,payment_type, cart_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING id, status, created_at`,
       [
         customerId,
@@ -155,6 +160,7 @@ export class OrderRepository extends BaseRepository {
         customerPhoneNum,
         delivery_address,
         paymentType,
+        cartId,
       ]
     );
     return r.rows[0];
@@ -182,6 +188,17 @@ export class OrderRepository extends BaseRepository {
     const r = await this.#db(client).query(
       `UPDATE variants SET quantity = quantity - $1
         WHERE id = $2 AND quantity >= $1`,
+      [quantity, variantId]
+    );
+    return r.rowCount;
+  }
+
+    async reserveStock(client, variantId, quantity) {
+    const r = await this.#db(client).query(
+      `UPDATE variants 
+      SET reserved_stock = reserved_stock + $1,
+      quantity = quantity - $1
+      WHERE id = $2 AND quantity >= $1`,
       [quantity, variantId]
     );
     return r.rowCount;

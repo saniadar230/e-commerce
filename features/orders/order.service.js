@@ -8,13 +8,15 @@ import {
   NotFoundError,
   ConflictError,
 } from "../../helperFunctions/apiError.js";
+import PaymentRepository from "../payments/payment.repository.js";
 
 // All money values (prices, discounts, totals) are integer cents.
 // node-pg returns bigint/numeric columns as strings, so convert with Number().
 export class OrderService {
-  constructor(orderRepository, cartRepository) {
+  constructor(orderRepository, cartRepository, paymentRepository) {
     this.orderRepository = orderRepository;
     this.cartRepository = cartRepository;
+    this.paymentRepository = paymentRepository;
   }
 
   // ---------- helpers ----------
@@ -23,7 +25,7 @@ export class OrderService {
     // totalPages === 0 means no orders: return an empty page, not an error
     if (totalPages > 0 && pageNo > totalPages) {
       throw new ValidationError(
-        `Page number cannot be greater than total number of pages: ${totalPages}`
+        `Page number cannot be greater than total number of pages: ${totalPages}`,
       );
     }
   }
@@ -38,7 +40,7 @@ export class OrderService {
       sortBy,
       limit,
       offset,
-      customer_id
+      customer_id,
     );
 
     return {
@@ -60,7 +62,7 @@ export class OrderService {
       customerId,
       sortBy,
       limit,
-      offset
+      offset,
     );
 
     return {
@@ -92,14 +94,15 @@ export class OrderService {
         throw new ConflictError(`Insufficient stock for ${row.name}`);
       }
 
-      const unitPrice = Number(row.variantprice);
+      const unitPrice = Number(row.variant_price);
       totalCents += unitPrice * row.cart_product_quantity;
 
       return {
         variant_id: row.variant_id,
-        product_name: row.productname,
+        product_name: row.product_name,
         quantity: row.cart_product_quantity,
-        unit_price: row.variantprice,
+        unit_price: row.variant_price,
+        product_description: row.product_description,
       };
     });
 
@@ -115,13 +118,13 @@ export class OrderService {
     customerPhoneNum,
     delivery_address,
     paymentType,
-    idempotencyKey
+    idempotencyKey,
   ) {
     const repo = this.orderRepository;
 
     // 1. Check for key
     const result = await repo.findIdempotencyKey(idempotencyKey);
-    console.log(result);
+
     if (result?.key) {
       const order = await repo.findById(result.order_id);
       const items = await repo.findItems(result.order_id);
@@ -162,7 +165,7 @@ export class OrderService {
       const cartProducts =
         await this.cartRepository.findCartProductsWithoutPagination(
           cart.id,
-          client
+          client,
         );
       if (cartProducts.length === 0)
         throw new NotFoundError("No products were found in the cart");
@@ -182,16 +185,17 @@ export class OrderService {
         customerEmail,
         customerPhoneNum,
         delivery_address,
-        paymentType
+        paymentType,
+        cart.id,
       );
       await repo.insertItems(client, order.id, items);
 
       // 5. Decrement stock (WHERE guard is a safety net on top of row locks)
       for (const item of items) {
-        const updated = await repo.decrementStock(
+        const updated = await repo.reserveStock(
           client,
           item.variant_id,
-          item.quantity
+          item.quantity,
         );
         if (updated === 0)
           throw new ConflictError(`Insufficient stock for ${item.name}`);
@@ -199,17 +203,26 @@ export class OrderService {
 
       // 6. Close the cart so it can't be checked out again
       await repo.markCartConverted(client, cart.id);
+      await repo.insertOrderIdempotencyKey(client, order.id);
 
-      await repo.insertOrderIdempotencyKey(client, idempotencyKey, order.id);
+      if (paymentType === "card") {
+        // 7. Create payment record
+        const paymentSession =
+          await this.paymentRepository.insertPayment(client,order.id, customerId, totalCents, "card", items);
+      } else if (paymentType === "cod") {
+        // 7. Create payment record
+        await this.paymentRepository.createPaymentRecord(client, order.id, customerId, totalCents, "cod", null);
 
-      return {
-        order_id: order.id,
-        payment_type: order.paymentType,
-        status: order.status,
-        created_at: order.created_at,
-        total_amount: totalCents,
-        items,
-      };
+        return {
+          order_id: order.id,
+          payment_type: order.paymentType,
+          status: order.status,
+          created_at: order.created_at,
+          total_amount: totalCents,
+          items,
+          payment_session: paymentSession,
+        };
+      }
     });
   }
 

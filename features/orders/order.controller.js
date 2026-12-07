@@ -3,6 +3,7 @@ import { successReponse } from "../../helperFunctions/apiResponse.js";
 import { OrderService } from "./order.service.js";
 import { OrderRepository } from "./order.repository.js";
 import CartRepository from "../cart/cart.repository.js";
+import PaymentRepository from "../payments/payment.repository.js";
 
 export class OrderController {
   constructor(orderService) {
@@ -54,6 +55,7 @@ export class OrderController {
       paymentType,
       idempotencyKey
     );
+    // return res.redirect(303, result.payment_session.url);
     return successReponse(res, result, 201, "Order was created successfully");
   };
 
@@ -103,5 +105,5 @@ export class OrderController {
 }
 
 export const orderController = new OrderController(
-  new OrderService(new OrderRepository(), new CartRepository())
+  new OrderService(new OrderRepository(), new CartRepository(), new PaymentRepository())
 );

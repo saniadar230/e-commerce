@@ -146,7 +146,6 @@ export class OrderRepository extends BaseRepository {
     paymentType,
     cartId
   ) {
-    console.log(totalCents, "----------------- total cents");
     const r = await this.#db(client).query(
       `INSERT INTO orders (customer_id, status, total_amount, customer_name,email,phone_number,delivery_address,payment_type, cart_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -186,17 +185,29 @@ export class OrderRepository extends BaseRepository {
   // returns rowCount so the service can detect "not enough stock"
   async decrementStock(client, variantId, quantity) {
     const r = await this.#db(client).query(
-      `UPDATE variants SET quantity = quantity - $1
-        WHERE id = $2 AND quantity >= $1`,
+      `UPDATE variants 
+        SET reserved_quantity = reserved_quantity - $1
+        WHERE id = $2 AND reserved_quantity >= $1`,
       [quantity, variantId]
     );
     return r.rowCount;
   }
 
-    async reserveStock(client, variantId, quantity) {
+  async reverseReservedStock(client, variantId, quantity) {
     const r = await this.#db(client).query(
       `UPDATE variants 
-      SET reserved_stock = reserved_stock + $1,
+        SET reserved_quantity = reserved_quantity - $1,
+        quantity = quantity + $1
+        WHERE id = $2 AND reserved_quantity >= $1`,
+      [quantity, variantId]
+    );
+    return r.rowCount;
+  }
+
+  async reserveStock(client, variantId, quantity) {
+    const r = await this.#db(client).query(
+      `UPDATE variants 
+      SET reserved_quantity = reserved_quantity + $1,
       quantity = quantity - $1
       WHERE id = $2 AND quantity >= $1`,
       [quantity, variantId]

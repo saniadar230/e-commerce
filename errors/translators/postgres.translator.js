@@ -1,6 +1,12 @@
-export async function postgresErrorTranslator(err) {
-  if (error.code && /^[0-9A-Z]{5}$/.test(error.code)) {
-    switch (error.code) {
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from "../../helperFunctions/apiError.js";
+
+export function postgresErrorTranslator(err) {
+  if (err.code && /^[0-9A-Z]{5}$/.test(err.code)) {
+    switch (err.code) {
       case "23505":
         return new ConflictError("A record with this value already exists");
 
@@ -9,7 +15,7 @@ export async function postgresErrorTranslator(err) {
         // DELETE case: other rows still point to this one
         if (err.detail?.includes("still referenced")) {
           return new ConflictError(
-            "Cannot delete: this record is used by other records",
+            "Cannot delete: this record is used by other records"
           );
         }
         // INSERT / UPDATE case: the parent row doesn't exist
@@ -27,8 +33,8 @@ export async function postgresErrorTranslator(err) {
         return new ValidationError("Number is out of range", []);
 
       default:
-        return err;
+        return;
     }
   }
-  return err;
+  return;
 }

@@ -19,7 +19,10 @@ import { stripeWebhookRoutes } from "./features/payments/payment.routes.js";
 import regionRoutes from "./regions/region.routes.js";
 import promotionRoutes from "./promotions/promotion.routes.js";
 import campaignRoutes from "./campaigns/campaign.routes.js";
-import errorTranslators from "./errors/translators/index.js"
+import errorTranslators from "./errors/translators/index.js";
+import { paymentRoutes } from "./features/payments/payment.routes.js";
+import { AppError } from "./helperFunctions/apiError.js";
+
 const app = express();
 
 app.use(cors({ origin: "http://localhost:5173" }));
@@ -27,14 +30,13 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.use(
   "/webhooks",
   express.raw({ type: "application/json" }),
-  stripeWebhookRoutes,
+  stripeWebhookRoutes
 );
-
 
 app.use(
   express.json({
     limit: "100kb",
-  }),
+  })
 );
 
 // Customer Routes
@@ -54,50 +56,14 @@ app.use("/attribute-values", attributeValueRoutes);
 app.use("/regions", regionRoutes);
 app.use("/promotions", promotionRoutes);
 app.use("/campaigns", campaignRoutes);
+app.use("/payments", paymentRoutes);
+
 app.use((req, res) => {
   return res.status(404).send("Page Not Found");
 });
 
-// ===== postgres errors -> our own errors =====
-const mapDbError = (err) => {
-  console.log("Original error:", err);
-  console.log("Error code:", err.code);
-  console.log("Error detail:", err.detail);
-  switch (err.code) {
-    // unique violation (duplicate value)
-    case "23505":
-      return new ConflictError("A record with this value already exists");
-
-    // foreign key violation: two different cases
-    case "23503":
-      // DELETE case: other rows still point to this one
-      if (err.detail?.includes("still referenced")) {
-        return new ConflictError(
-          "Cannot delete: this record is used by other records",
-        );
-      }
-      // INSERT / UPDATE case: the parent row doesn't exist
-      return new NotFoundError("A related record does not exist");
-
-    // CHECK constraint (negative price or stock)
-    case "23514":
-      return new ValidationError("Value breaks a database rule", []);
-
-    // invalid input syntax (text where a number or uuid is expected)
-    case "22P02":
-      return new ValidationError("Invalid value in request", []);
-    // number too big for the column
-    case "22003":
-      return new ValidationError("Number is out of range", []);
-
-    default:
-      return err;
-  }
-};
-
 const runErrorTranslators = (err) => {
-    if (err instanceof AppError) return err;
-
+  if (err instanceof AppError) return err;
 
   for (const translator of errorTranslators) {
     const error = translator(err);
@@ -105,7 +71,7 @@ const runErrorTranslators = (err) => {
   }
 
   return err;
-}
+};
 
 app.use((err, req, res, next) => {
   // if the response already started, express must handle it

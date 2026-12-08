@@ -85,10 +85,6 @@ export class BaseRepository {
       this.updatedColumns.includes(k)
     );
 
-    console.log("Request data:", data);
-    console.log("Allowed columns:", this.updatedColumns);
-    console.log("Matched keys:", keys);
-
     if (keys.length === 0) {
       throw new Error("No valid fields provided for update");
     }

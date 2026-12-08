@@ -1,7 +1,7 @@
 export function successReponse(
   res,
   data,
-  statusCode,
+  statusCode = 200,
   message,
   pagination = undefined,
   meta = undefined

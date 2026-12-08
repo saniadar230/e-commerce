@@ -1,7 +1,7 @@
 export const removeResponseFields = (data) => {
-  let newUpdatedArr = []
+  let newUpdatedArr = [];
 
-  if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
+  if (typeof data === "object" && data !== null && !Array.isArray(data)) {
     newUpdatedArr.push(data);
   } else {
     newUpdatedArr = data;
@@ -16,8 +16,6 @@ export const removeResponseFields = (data) => {
     "updated_at",
     "updated_by",
   ];
-
-  console.log(data, "------------")
 
   if (Array.isArray(newUpdatedArr)) {
     for (let i = 0; i < newUpdatedArr.length; i++) {

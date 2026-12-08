@@ -25,7 +25,7 @@ export class OrderService {
     // totalPages === 0 means no orders: return an empty page, not an error
     if (totalPages > 0 && pageNo > totalPages) {
       throw new ValidationError(
-        `Page number cannot be greater than total number of pages: ${totalPages}`,
+        `Page number cannot be greater than total number of pages: ${totalPages}`
       );
     }
   }
@@ -40,7 +40,7 @@ export class OrderService {
       sortBy,
       limit,
       offset,
-      customer_id,
+      customer_id
     );
 
     return {
@@ -62,7 +62,7 @@ export class OrderService {
       customerId,
       sortBy,
       limit,
-      offset,
+      offset
     );
 
     return {
@@ -86,7 +86,6 @@ export class OrderService {
 
   // ---------- CREATE ORDER ----------
   #priceCartLines(rows) {
-    console.log(rows);
     let totalCents = 0;
 
     const items = rows.map((row) => {
@@ -118,7 +117,7 @@ export class OrderService {
     customerPhoneNum,
     delivery_address,
     paymentType,
-    idempotencyKey,
+    idempotencyKey
   ) {
     const repo = this.orderRepository;
 
@@ -165,7 +164,7 @@ export class OrderService {
       const cartProducts =
         await this.cartRepository.findCartProductsWithoutPagination(
           cart.id,
-          client,
+          client
         );
       if (cartProducts.length === 0)
         throw new NotFoundError("No products were found in the cart");
@@ -186,7 +185,7 @@ export class OrderService {
         customerPhoneNum,
         delivery_address,
         paymentType,
-        cart.id,
+        cart.id
       );
       await repo.insertItems(client, order.id, items);
 
@@ -195,7 +194,7 @@ export class OrderService {
         const updated = await repo.reserveStock(
           client,
           item.variant_id,
-          item.quantity,
+          item.quantity
         );
         if (updated === 0)
           throw new ConflictError(`Insufficient stock for ${item.name}`);
@@ -205,24 +204,38 @@ export class OrderService {
       await repo.markCartConverted(client, cart.id);
       await repo.insertOrderIdempotencyKey(client, order.id);
 
+      let payment_session;
       if (paymentType === "card") {
         // 7. Create payment record
-        const paymentSession =
-          await this.paymentRepository.insertPayment(client,order.id, customerId, totalCents, "card", items);
+        payment_session = await this.paymentRepository.insertPayment(
+          client,
+          order.id,
+          customerId,
+          totalCents,
+          "card",
+          items
+        );
       } else if (paymentType === "cod") {
         // 7. Create payment record
-        await this.paymentRepository.createPaymentRecord(client, order.id, customerId, totalCents, "cod", null);
-
-        return {
-          order_id: order.id,
-          payment_type: order.paymentType,
-          status: order.status,
-          created_at: order.created_at,
-          total_amount: totalCents,
-          items,
-          payment_session: paymentSession,
-        };
+        await this.paymentRepository.createPaymentRecord(
+          client,
+          order.id,
+          customerId,
+          totalCents,
+          "cod",
+          null
+        );
       }
+
+      return {
+        order_id: order.id,
+        payment_type: order.paymentType,
+        status: order.status,
+        created_at: order.created_at,
+        total_amount: totalCents,
+        items,
+        ...(payment_session && { payment_session_url: payment_session.url }),
+      };
     });
   }
 

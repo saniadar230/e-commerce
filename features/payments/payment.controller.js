@@ -1,9 +1,9 @@
-
 // order.controller.js
 import { successReponse } from "../../helperFunctions/apiResponse.js";
 import PaymentRepository from "../payments/payment.repository.js";
 import PaymentService from "../payments/payment.service.js";
 import stripe from "../../config/stripe.js";
+import { OrderRepository } from "../orders/order.repository.js";
 
 export class PaymentController {
   constructor(paymentService) {
@@ -11,29 +11,84 @@ export class PaymentController {
   }
 
   handleStripeWebhook = async (req, res) => {
-  const signature = req.headers['stripe-signature'];
-  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  const event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
+    const signature = req.headers["stripe-signature"];
+    let event;
+    let sessionId;
 
+    console.info("[Stripe webhook] Request received", {
+      hasSignature: Boolean(signature),
+      contentType: req.headers["content-type"],
+    });
 
-  // Handle the event
-  switch (event.type) {
-    case 'payment_intent.succeeded':
-      // TODO: define and call a function to handle the event payment_intent.succeeded
-      break;
-    case 'payment_method.attached':
-      // TODO: define and call a function to handle the event payment_method.attached
-      break;
-    default:
-      console.log(`Unhandled event type ${event.type}`);
-  }
+    try {
+      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      event = stripe.webhooks.constructEvent(
+        req.body,
+        signature,
+        endpointSecret
+      );
+      sessionId = event.data?.object?.id;
 
-  // Return a response to acknowledge receipt of the event
-  response.json({received: true});
-  }
+      console.info("[Stripe webhook] Signature verified", {
+        eventId: event.id,
+        eventType: event.type,
+        sessionId,
+      });
+
+      await this.paymentService.handleStripeWebhook(event, sessionId);
+
+      console.info("[Stripe webhook] Event processed", {
+        eventId: event.id,
+        eventType: event.type,
+        sessionId,
+      });
+
+      return res.json({ received: true });
+    } catch (error) {
+      console.error("[Stripe webhook] Processing failed", {
+        eventId: event?.id,
+        eventType: event?.type,
+        sessionId,
+        message: error.message,
+      });
+      throw error;
+    }
+  };
+
+  getAllPayments = async (req, res) => {
+    const { pageNo, pageSize, sortBy, customer_id } = req.query;
+    const result = await this.paymentService.getAllPayments(
+      pageNo,
+      pageSize,
+      sortBy,
+      customer_id
+    );
+    return successReponse(
+      res,
+      result.data,
+      200,
+      "Payments were retrieved successfully",
+      result.pagination
+    );
+  };
+
+  getPaymentById = async (req, res) => {
+    const { id } = req.params;
+
+    const result = await this.paymentService.findById(id);
+
+    return successReponse(res, result, 200, "Payment was found!");
+  };
+
+  markAsPaid = async (req, res) => {
+    const { id } = req.params;
+
+    const result = await this.paymentService.markAsPaid(id);
+
+    return successReponse(res, result, 200, "Payment was marked paid!");
+  };
 }
 
-
 export const paymentController = new PaymentController(
-  new PaymentService(new PaymentRepository())
+  new PaymentService(new PaymentRepository(), new OrderRepository())
 );

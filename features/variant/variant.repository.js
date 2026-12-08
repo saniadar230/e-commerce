@@ -33,7 +33,6 @@ export class VariantRepository extends BaseRepository {
 
     const dataSql = `select * from ${this.tableName} v join products p on p.id = v.product_id join attributes at on v.id = at.variant_id  ${where} order by v.id limit $1 offset $2`;
 
-    console.log(dataSql);
     // -- query 2: total rows matching the same filter
     const countSql = `select count(*) from ${this.tableName} v join products p on p.id = v.product_id join attributes at on v.id = at.variant_id ${where}`;
 

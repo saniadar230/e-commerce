@@ -67,7 +67,7 @@ class ProductController {
       res,
       removeResponseFields(result.data),
       200,
-      "products fetched successfully",
+      "Products were fetched successfully!",
       result.meta // pagination info (page, limit, total, totalPages)
     );
   }

@@ -17,6 +17,7 @@ import {
   ConflictError,
   ValidationError,
 } from "./helperFunctions/apiError.js";
+import authRoutes from './features/auth/auth.routes.js'
 import categoryRouter from "./categories/category.routes.js";
 import productRouter from "./features/products/product.routes.js";
 import attributeRoutes from "./attributes/attribute.routes.js";
@@ -43,6 +44,10 @@ app.use(
     limit: "100kb",
   })
 );
+
+
+app.use("/auth", authRoutes);
+
 
 // Customer Routes
 app.use("/customers", customerRouter);

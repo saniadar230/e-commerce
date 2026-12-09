@@ -1,3 +1,12 @@
+
+
+
+// Also, your current rotation resets the seven - day expiration on every refresh.
+
+// ------------- need to look at it
+
+
+
 // dependancy injection  solves the problem of tight coupling
 
 // how clasess are coupled and who can control their dependencies

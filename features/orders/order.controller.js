@@ -1,5 +1,5 @@
 // order.controller.js
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { OrderService } from "./order.service.js";
 import { OrderRepository } from "./order.repository.js";
 import CartRepository from "../cart/cart.repository.js";
@@ -19,7 +19,7 @@ export class OrderController {
       sortBy,
       customer_id
     );
-    return successReponse(
+    return successResponse(
       res,
       result.data,
       200,
@@ -30,7 +30,7 @@ export class OrderController {
 
   getOrderById = async (req, res) => {
     const result = await this.orderService.getOrderById(req.params.orderId);
-    return successReponse(res, result, 200, "Order was retrieved successfully");
+    return successResponse(res, result, 200, "Order was retrieved successfully");
   };
 
   // Customer
@@ -56,7 +56,7 @@ export class OrderController {
       idempotencyKey
     );
     // return res.redirect(303, result.payment_session.url);
-    return successReponse(res, result, 201, "Order was created successfully");
+    return successResponse(res, result, 201, "Order was created successfully");
   };
 
   // patch endpoint only for status from unpaid to paid
@@ -67,7 +67,7 @@ export class OrderController {
       req.body.status
     );
 
-    return successReponse(res, result, 200, "order status was updated");
+    return successResponse(res, result, 200, "order status was updated");
   };
 
   getCustomerOrders = async (req, res) => {
@@ -78,7 +78,7 @@ export class OrderController {
       pageSize,
       sortBy
     );
-    return successReponse(
+    return successResponse(
       res,
       result.data,
       200,
@@ -92,7 +92,7 @@ export class OrderController {
       req.params.orderId,
       req.query.customer_id
     );
-    return successReponse(res, result, 200, "Order was retrieved successfully");
+    return successResponse(res, result, 200, "Order was retrieved successfully");
   };
 
   cancelOrder = async (req, res) => {
@@ -100,7 +100,7 @@ export class OrderController {
       req.params.orderId,
       req.body.customer_id
     );
-    return successReponse(res, result, 200, "Order was cancelled");
+    return successResponse(res, result, 200, "Order was cancelled");
   };
 }
 

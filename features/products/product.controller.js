@@ -4,7 +4,7 @@
 // sends the res
 
 import { productService } from "./product.service.js";
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 
 class ProductController {
@@ -25,7 +25,7 @@ class ProductController {
     try {
       const product = await this.service.create(req.body);
 
-      return successReponse(
+      return successResponse(
         res,
         removeResponseFields(product),
         201,
@@ -55,7 +55,7 @@ class ProductController {
     // 201 only when something was really created
     const status = created > 0 ? 201 : 200;
 
-    return successReponse(res, removeResponseFields(result), status, message);
+    return successResponse(res, removeResponseFields(result), status, message);
   }
 
   // GET /products?page=1&limit=10&search=abc
@@ -63,7 +63,7 @@ class ProductController {
     // result = { data, meta }
     const result = await this.service.findAll(req.query);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(result.data),
       200,
@@ -76,7 +76,7 @@ class ProductController {
   async getById(req, res) {
     const product = await this.service.findById(req.params.id);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(product),
       200,
@@ -88,7 +88,7 @@ class ProductController {
   async update(req, res) {
     const product = await this.service.update(req.params.id, req.body);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(product),
       200,
@@ -101,7 +101,7 @@ class ProductController {
     await this.service.delete(req.params.id);
 
     // nothing to return, so data is null
-    return successReponse(res, null, 200, "product deleted successfully");
+    return successResponse(res, null, 200, "product deleted successfully");
   }
 }
 

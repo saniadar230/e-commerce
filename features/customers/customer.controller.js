@@ -1,4 +1,4 @@
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 import CustomerService from "./customer.service.js";
 
@@ -11,7 +11,7 @@ class CustomerController {
   getAllCustomers = async (req, res) => {
     const { data, meta } = await this.customerService.getAllCustomers(req.query);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -23,7 +23,7 @@ class CustomerController {
   getCustomerById = async (req, res) => {
     const customer = await this.customerService.getCustomerById(req.params.id);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields([customer])[0],
       200,
@@ -40,7 +40,7 @@ class CustomerController {
       delivery_address,
     });
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields([customer])[0],
       201,
@@ -61,7 +61,7 @@ class CustomerController {
       updateData
     );
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields([customer])[0],
       200,
@@ -72,7 +72,7 @@ class CustomerController {
   deleteCustomer = async (req, res) => {
     await this.customerService.deleteCustomer(req.params.id);
 
-    return successReponse(res, {}, 204, "Customer was deleted successfully!");
+    return successResponse(res, {}, 204, "Customer was deleted successfully!");
   };
 }
 

@@ -1,5 +1,5 @@
 // order.controller.js
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import PaymentRepository from "../payments/payment.repository.js";
 import PaymentService from "../payments/payment.service.js";
 import stripe from "../../config/stripe.js";
@@ -63,7 +63,7 @@ export class PaymentController {
       sortBy,
       customer_id
     );
-    return successReponse(
+    return successResponse(
       res,
       result.data,
       200,
@@ -77,7 +77,7 @@ export class PaymentController {
 
     const result = await this.paymentService.findById(id);
 
-    return successReponse(res, result, 200, "Payment was found!");
+    return successResponse(res, result, 200, "Payment was found!");
   };
 
   markAsPaid = async (req, res) => {
@@ -85,7 +85,7 @@ export class PaymentController {
 
     const result = await this.paymentService.markAsPaid(id);
 
-    return successReponse(res, result, 200, "Payment was marked paid!");
+    return successResponse(res, result, 200, "Payment was marked paid!");
   };
 }
 

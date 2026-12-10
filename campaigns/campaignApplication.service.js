@@ -4,7 +4,7 @@ import { CampaignApplicationRepository } from "./campaignApplication.repository.
 import { CampaignRepository } from "./campaign.repository.js";
 import { PromotionRepository } from "../promotions/promotion.repository.js";
 import { RegionRepository } from "../regions/region.repository.js";
-import { CategoryRepository } from "../categories/category.repository.js";
+import { CategoryRepository } from "../features/categories/category.repository.js";
 import { ProductRepository } from "../features/products/product.repository.js";
 
 class CampaignApplicationService {

@@ -1,4 +1,4 @@
-export function successReponse(
+export function successResponse(
   res,
   data,
   statusCode = 200,

@@ -1,3 +1,38 @@
+
+
+
+// Also, your current rotation resets the seven - day expiration on every refresh.
+
+// ------------- need to look at it
+
+
+
+// dependancy injection  solves the problem of tight coupling
+
+// how clasess are coupled and who can control their dependencies
+// for example -- service depends on repo ----
+
+
+// But where the object is created is not the deciding factor. What matters is how the service receives that object.
+
+class CustomerService {
+    constructor(incomingValue) {
+        this.customerRepo = incomingValue;
+    }
+}
+
+const service = new CustomerService(100);
+
+
+
+
+
+// incomingValue ============ Parameter receiving the value passed to the constructor.
+
+
+
+
+
 // import { CategoryRepository } from "./categories/category.repository.js";
 
 // const repo = new CategoryRepository();

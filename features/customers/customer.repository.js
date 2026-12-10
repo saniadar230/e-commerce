@@ -49,14 +49,15 @@ class CustomerRepository extends BaseRepository {
   }
 
   // Implements the base create()
-  async create({ name, email, delivery_address }) {
+  // in withTransection we are using client -- have to maintain it 
+  async create({ name, email, delivery_address }, client = pool) {
     // -- query: insert and return the new row
     const sql = `
       INSERT INTO ${this.tableName} (name, email, delivery_address)
       VALUES ($1, $2, $3)
       RETURNING *
     `;
-    const result = await pool.query(sql, [name, email, delivery_address]);
+    const result = await client.query(sql, [name, email, delivery_address]);
     return result.rows[0];
   }
 

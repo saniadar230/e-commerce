@@ -1,40 +1,23 @@
-// ======== CategoryService ===========
-// --- service needs to know the repository --- Dependancy injection, instance, class
-// --- service has to create the instance for repository to use it
-
-// object references vs object copies -- remember
-
-import { NotFoundError } from "../helperFunctions/apiError.js";
+import { NotFoundError } from "../../helperFunctions/apiError.js";
 import { CategoryRepository } from "./category.repository.js";
+import { buildMeta } from "../../common/pagination.js";
 
 class CategoryService {
   constructor(repository) {
     this.categoryRepository = repository;
   }
 
-  async findAll(query = {}) {
-    //  read page and limit, fall back to defaults if missing/invalid
-    const page = Math.max(parseInt(query.page, 10) || 1, 1);
-    // limit is kept between 1 and 100
-    const limit = Math.min(Math.max(parseInt(query.limit, 10) || 10, 1), 100);
+  async findAll({ pageNo, pageSize }) {
+    const { data, total } = await this.categoryRepository.findAll({
+      pageNo,
+      pageSize,
+    });
 
-    //  how many rows to skip
-    const offset = (page - 1) * limit;
-
-    // findAll() is inherited from BaseRepository.
-    // this.repository refers to the CategoryRepository instance,
-    // which extends BaseRepository.
-    // Therefore, the instance can access the inherited findAll() method.
-    const { data, total } = await this.categoryRepository.findAll({ limit, offset });
+    const meta = buildMeta({ pageNo, pageSize, total });
 
     return {
       data,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-      },
+      meta,
     };
   }
 
@@ -48,15 +31,16 @@ class CategoryService {
     return category;
   }
 
-  async create(data) {
-    if (data.parent_id !== null) {
-      const parent = await this.categoryRepository.findById(data.parent_id);
+  async create({ name, parent_id }) {
+    if (parent_id !== null) {
+      const parent = await this.categoryRepository.findById(parent_id);
 
       if (!parent) {
-        throw new NotFoundError("parent category not found");
+        throw new NotFoundError("Parent Category was not found!");
       }
     }
-    return this.categoryRepository.create(data);
+
+    return this.categoryRepository.create({ name, parent_id });
   }
 
   async updateCategories(id, data) {
@@ -79,9 +63,7 @@ class CategoryService {
     return deleted;
   }
 
-  // ========== top level categories
   async findTopLevelCategories() {
-    // empty list is a valid answer (no categories yet), so no 404 here
     return this.categoryRepository.getTopLevelCategories();
   }
 
@@ -117,29 +99,55 @@ class CategoryService {
     return this.categoryRepository.getDirectChildren(parentId);
   }
 
-  // ======== full tree (nested) for mega menu
   async findCategoryTree() {
-    // rows come ordered by path, so parents always come before children
-    const rows = await this.categoryRepository.getAllCategoriesdByPath();
+    const result = await this.categoryRepository.getAllCategories();
+    const categories = result;
 
-    // step 1: put every row in a map by id, with an empty children list
-    const map = new Map();
-    rows.forEach((row) => map.set(row.id, { ...row, children: [] }));
+    const tree = [];
+    const categoryMap = new Map();
 
-    // step 2: attach each row to its parent (or to roots if no parent)
-    const roots = [];
-    map.forEach((node) => {
-      if (node.parent_id === null) {
-        roots.push(node);
+    // map of children
+    for (const category of categories) {
+      if (category.parent_id === null) {
+        categoryMap.set(category.parent_id, []);
+      } else if (!categoryMap.get(category.parent_id)) {
+        categoryMap.set(category.parent_id, [category]);
       } else {
-        map.get(node.parent_id).children.push(node);
+        const parent = categoryMap.get(category.parent_id);
+        parent.push(category);
+        categoryMap.set(category.parent_id, parent);
       }
-    });
+    }
 
-    return roots;
+    console.log(categoryMap);
+
+    for (const category of categories) {
+      if (category.parent_id === null) {
+        const children = categoryMap.get(category.id);
+        tree.push({
+          id: category.id,
+          name: category.name,
+          children,
+        });
+      }
+    }
+    return tree;
+
+    // [
+    //   {
+    //     "id": "E", "name": "Electronics",
+    //     "children": [
+    //       {
+    //         "id": "C", "name": "Computers",
+    //         "children": [
+    //           { "id": "L", "name": "Laptops", "children": [] }
+    //         ]
+    //       }
+    //     ]
+    //   }
+    // ]
+    // return roots;
   }
-
-
 }
 
 // instance for repository ---

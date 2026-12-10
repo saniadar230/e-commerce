@@ -1,5 +1,5 @@
 import { variantService } from "./variant.service.js";
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 
 class VariantController {
@@ -18,7 +18,7 @@ class VariantController {
     // result = { data, meta }
     const result = await this.service.findAll(req.query);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(result.data),
       200,
@@ -31,7 +31,7 @@ class VariantController {
   async create(req, res) {
     const data = await this.service.create(req.body);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       201,
@@ -43,7 +43,7 @@ class VariantController {
   async getByProduct(req, res) {
     const data = await this.service.getByProduct(req.query.product_id);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -55,7 +55,7 @@ class VariantController {
   async getById(req, res) {
     const data = await this.service.getById(req.params.id);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -67,7 +67,7 @@ class VariantController {
   async update(req, res) {
     const data = await this.service.update(req.params.id, req.body);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -80,7 +80,7 @@ class VariantController {
     await this.service.remove(req.params.id);
 
     // 200 with a message instead of 204, because 204 cannot have a body
-    return successReponse(res, null, 200, "variant deleted successfully");
+    return successResponse(res, null, 200, "variant deleted successfully");
   }
 }
 

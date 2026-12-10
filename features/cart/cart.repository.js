@@ -11,7 +11,7 @@ class CartRepository extends BaseRepository {
   // ===== customer / variant lookups =====
   async findActiveCustomer(
     customerId,
-    { client = pool, forShare = false } = {}
+    { client = pool, forShare = false } = {},
   ) {
     // -- query: customer that exists and is not deleted
     const sql = `
@@ -22,6 +22,15 @@ class CartRepository extends BaseRepository {
     `;
     const result = await client.query(sql, [customerId]);
     return result.rows[0] ?? null;
+  }
+
+  async createCart(customerId, client = pool) {
+    const result = await client.query(
+      `INSERT INTO ${this.tableName} (customer_id) 
+       VALUES ($1) RETURNING *`,
+      [customerId],
+    );
+    return result.rows[0];
   }
 
   async findVariant(variantId, { client = pool } = {}) {
@@ -83,7 +92,7 @@ class CartRepository extends BaseRepository {
          JOIN products p ON p.id = v.product_id
          WHERE cp.cart_id = $1
          ORDER BY cp.created_at, cp.variant_id`,
-        [cart.id]
+        [cart.id],
       );
 
       const { id, ...cartFields } = cart;
@@ -116,7 +125,7 @@ class CartRepository extends BaseRepository {
        FROM ${this.tableName}
        WHERE id = $1
        ${forUpdate ? "FOR UPDATE" : ""}`,
-      [cartId]
+      [cartId],
     );
 
     return result.rows[0] ?? null;
@@ -149,7 +158,7 @@ class CartRepository extends BaseRepository {
   // returns { data, total } -- total is needed to calculate totalPages
   async findCartProducts(
     cartId,
-    { limit = 10, offset = 0, client = pool } = {}
+    { limit = 10, offset = 0, client = pool } = {},
   ) {
     // -- query 1: items of this page
     const dataSql = `
@@ -182,6 +191,7 @@ class CartRepository extends BaseRepository {
       SELECT
         cp.variant_id,
         p.name AS product_name,
+        p.description AS product_description,
         v.price AS variant_price,
         cp.quantity AS cart_product_quantity
       FROM cart_products cp
@@ -216,7 +226,7 @@ class CartRepository extends BaseRepository {
     cartId,
     variantId,
     quantity,
-    { client = pool } = {}
+    { client = pool } = {},
   ) {
     // -- query: set the item's quantity
     const sql = `
@@ -240,5 +250,3 @@ class CartRepository extends BaseRepository {
 }
 
 export default CartRepository;
-
-

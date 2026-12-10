@@ -8,7 +8,7 @@ import {
   ValidationError,
 } from "../../helperFunctions/apiError.js";
 import { ProductRepository } from "./product.repository.js";
-import { CategoryRepository } from "../../categories/category.repository.js";
+import { CategoryRepository } from "../categories/category.repository.js";
 import { buildMeta, getPagination } from "../../common/pagination.js";
 import fs from "node:fs/promises";
 import { allowedHeaders } from "./product.constants.js";
@@ -231,7 +231,6 @@ class ProductService {
   }
 
   async assertUniqueAndSkipped(products) {
-
     // don't reject the whole file ---- unique one's should enter and duplicate one's discarded from the file
 
     // ask the DB which of these names are already taken
@@ -244,10 +243,14 @@ class ProductService {
     // dbProducts is an array, products is an array
     // filter on products that are not in db (dbProducts) -- skip the products that are already in db and keep the one's that are not in db
     // which are not in db products takee thattt one's
-    const uniqueProducts = products.filter(product => !dbProducts.includes(product.name.toLowerCase()))
-    const skippedProducts = products.filter(product => dbProducts.includes(product.name.toLowerCase()))
+    const uniqueProducts = products.filter(
+      (product) => !dbProducts.includes(product.name.toLowerCase())
+    );
+    const skippedProducts = products.filter((product) =>
+      dbProducts.includes(product.name.toLowerCase())
+    );
 
-    return { uniqueProducts, skippedProducts }
+    return { uniqueProducts, skippedProducts };
   }
 
   async bulkCreate(data) {
@@ -264,8 +267,8 @@ class ProductService {
     const products = this.buildProducts(rows);
 
     // 5. make sure only unique colums/products should go in db
-    const { uniqueProducts, skippedProducts } = await this.assertUniqueAndSkipped(products);
-
+    const { uniqueProducts, skippedProducts } =
+      await this.assertUniqueAndSkipped(products);
 
     // 6. save everything in ONE transaction: if anything fails, nothing is saved
     return await withTransaction(async (client) => {
@@ -325,7 +328,7 @@ class ProductService {
       }
 
       result.skipped = skippedProducts.map((item) => item.name);
-      return result
+      return result;
     });
   }
 

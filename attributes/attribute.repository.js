@@ -43,7 +43,6 @@ export class AttributeRepository extends BaseRepository {
 
   async bulkCreateAttributes(variant_id, att, client) {
     const rows = att.map((attr) => [variant_id, attr.name, attr.value]);
-    console.log(rows);
     const query = format(
       `INSERT INTO ${this.tableName} (variant_id, name, value) VALUES %L RETURNING *`,
       rows

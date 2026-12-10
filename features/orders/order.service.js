@@ -8,13 +8,15 @@ import {
   NotFoundError,
   ConflictError,
 } from "../../helperFunctions/apiError.js";
+import PaymentRepository from "../payments/payment.repository.js";
 
 // All money values (prices, discounts, totals) are integer cents.
 // node-pg returns bigint/numeric columns as strings, so convert with Number().
 export class OrderService {
-  constructor(orderRepository, cartRepository) {
+  constructor(orderRepository, cartRepository, paymentRepository) {
     this.orderRepository = orderRepository;
     this.cartRepository = cartRepository;
+    this.paymentRepository = paymentRepository;
   }
 
   // ---------- helpers ----------
@@ -84,7 +86,6 @@ export class OrderService {
 
   // ---------- CREATE ORDER ----------
   #priceCartLines(rows) {
-    console.log(rows);
     let totalCents = 0;
 
     const items = rows.map((row) => {
@@ -99,7 +100,8 @@ export class OrderService {
         variant_id: row.variant_id,
         product_name: row.product_name,
         quantity: row.cart_product_quantity,
-        unit_price: row.variant_price,
+        unit_price: row.variant__price,
+        product_description: row.product_description,
       };
     });
 
@@ -121,7 +123,7 @@ export class OrderService {
 
     // 1. Check for key
     const result = await repo.findIdempotencyKey(idempotencyKey);
-    console.log(result);
+
     if (result?.key) {
       const order = await repo.findById(result.order_id);
       const items = await repo.findItems(result.order_id);
@@ -182,13 +184,14 @@ export class OrderService {
         customerEmail,
         customerPhoneNum,
         delivery_address,
-        paymentType
+        paymentType,
+        cart.id
       );
       await repo.insertItems(client, order.id, items);
 
       // 5. Decrement stock (WHERE guard is a safety net on top of row locks)
       for (const item of items) {
-        const updated = await repo.decrementStock(
+        const updated = await repo.reserveStock(
           client,
           item.variant_id,
           item.quantity
@@ -199,8 +202,30 @@ export class OrderService {
 
       // 6. Close the cart so it can't be checked out again
       await repo.markCartConverted(client, cart.id);
+      await repo.insertOrderIdempotencyKey(client, order.id);
 
-      await repo.insertOrderIdempotencyKey(client, idempotencyKey, order.id);
+      let payment_session;
+      if (paymentType === "card") {
+        // 7. Create payment record
+        payment_session = await this.paymentRepository.insertPayment(
+          client,
+          order.id,
+          customerId,
+          totalCents,
+          "card",
+          items
+        );
+      } else if (paymentType === "cod") {
+        // 7. Create payment record
+        await this.paymentRepository.createPaymentRecord(
+          client,
+          order.id,
+          customerId,
+          totalCents,
+          "cod",
+          null
+        );
+      }
 
       return {
         order_id: order.id,
@@ -209,6 +234,7 @@ export class OrderService {
         created_at: order.created_at,
         total_amount: totalCents,
         items,
+        ...(payment_session && { payment_session_url: payment_session.url }),
       };
     });
   }

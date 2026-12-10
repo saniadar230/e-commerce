@@ -6,11 +6,11 @@ export function getPagination(query) {
   return { page, limit, offset };
 }
 
-export function buildMeta({ page, limit, total }) {
+export function buildMeta({ pageNo, pageSize, total }) {
   return {
-    page,
-    pageSize: limit,
+    pageNo,
+    pageSize,
     totalRecords: total,
-    totalPages: Math.ceil(total / limit),
+    totalPages: Math.ceil(total / pageSize),
   };
 }

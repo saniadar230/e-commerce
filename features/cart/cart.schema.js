@@ -56,6 +56,7 @@ export const cartItemParamsSchema = Joi.object({
 
 export const addCartItemSchema = Joi.object({
   variant_id: variantId,
+  customer_id: customerId,
 });
 
 export const updateCartItemSchema = Joi.object({

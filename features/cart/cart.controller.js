@@ -1,4 +1,4 @@
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
 import CartService from "./cart.service.js";
 
@@ -13,7 +13,7 @@ class CartController {
 
     const { data } = await this.cartService.getCart(customer_id);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -24,7 +24,7 @@ class CartController {
   getAllCarts = async (req, res) => {
     const { data, meta } = await this.cartService.getAllCarts(req.query);
 
-    return successReponse(
+    return successResponse(
       res,
       { carts: removeResponseFields(data), meta },
       200,
@@ -50,7 +50,7 @@ class CartController {
 
     const { data } = await this.cartService.getCartById(cartId);
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(data),
       200,
@@ -61,14 +61,15 @@ class CartController {
   // ----------- cart item creation
   addCartItem = async (req, res) => {
     const { variant_id } = req.body;
-    const { cartId } = req.params;
+    const { customer_id } = req.body;
+
     const { cart_id, item } = await this.cartService.addCartItem(
-      cartId,
+      customer_id,
       variant_id,
     );
     const { cart_id: _itemCartId, ...itemFields } = item;
 
-    return successReponse(
+    return successResponse(
       res,
       { cart_id, item: removeResponseFields([itemFields])[0] },
       200,
@@ -86,7 +87,7 @@ class CartController {
       quantity
     );
 
-    return successReponse(
+    return successResponse(
       res,
       {
         cart_id,
@@ -106,7 +107,7 @@ class CartController {
       variantId
     );
 
-    return successReponse(
+    return successResponse(
       res,
       removeResponseFields(items),
       200,

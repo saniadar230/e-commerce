@@ -4,6 +4,7 @@ export class AppError extends Error {
     this.statusCode = statusCode;
     this.title = title;
     this.errors = errors;
+    this.isOperational = true;
   }
 }
 

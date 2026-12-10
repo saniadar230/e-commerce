@@ -25,7 +25,7 @@ export class AuthController {
         const { refreshToken, ...data } = result;
 
         res.cookie("refreshToken", refreshToken, refreshCookieOptions)
-        return successReponse(
+        return successResponse(
             res,
             data,
             200,
@@ -44,7 +44,7 @@ export class AuthController {
             name, email, password
         })
 
-        return successReponse(
+        return successResponse(
             res,
             user,
             201,
@@ -65,7 +65,7 @@ export class AuthController {
         // Replace the old cookie
         res.cookie("refreshToken", newRefreshToken, refreshCookieOptions);
 
-        return successReponse(res, data, 200, "token refreshed");
+        return successResponse(res, data, 200, "token refreshed");
     }
 
     logout = async (req, res) => {
@@ -75,7 +75,7 @@ export class AuthController {
         await this.authService.logout(refreshToken);
 
         res.clearCookie("refreshToken", clearOptions);
-        return successReponse(res, null, 200, "logged out");
+        return successResponse(res, null, 200, "logged out");
     }
 }
 

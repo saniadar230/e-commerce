@@ -106,52 +106,41 @@ class CategoryService {
     const tree = [];
     const categoryMap = new Map();
 
-    // map of children
     for (const category of categories) {
-      if (category.parent_id === null) {
-        categoryMap.set(category.parent_id, []);
-      } else if (!categoryMap.get(category.parent_id)) {
-        categoryMap.set(category.parent_id, [category]);
+      const hasParentId = categoryMap.has(category.parent_id);
+      if (hasParentId) {
+        const childrenArray = categoryMap.get(category.parent_id);
+        childrenArray.push(category);
+        categoryMap.set(category.parent_id, childrenArray);
       } else {
-        const parent = categoryMap.get(category.parent_id);
-        parent.push(category);
-        categoryMap.set(category.parent_id, parent);
+        categoryMap.set(category.parent_id, [category]);
       }
     }
 
-    console.log(categoryMap);
+    const rootNodes = categoryMap.get(null);
 
-    for (const category of categories) {
-      if (category.parent_id === null) {
-        const children = categoryMap.get(category.id);
-        tree.push({
-          id: category.id,
-          name: category.name,
-          children,
-        });
+    function buildTree(category) {
+      const childRows = categoryMap.get(category.id) || [];
+      const children = [];
+
+      for (const child of childRows) {
+        children.push(buildTree(child));
       }
+
+      return {
+        id: category.id,
+        name: category.name,
+        children,
+      };
     }
+
+    for (const node of rootNodes) {
+      tree.push(buildTree(node));
+    }
+
     return tree;
-
-    // [
-    //   {
-    //     "id": "E", "name": "Electronics",
-    //     "children": [
-    //       {
-    //         "id": "C", "name": "Computers",
-    //         "children": [
-    //           { "id": "L", "name": "Laptops", "children": [] }
-    //         ]
-    //       }
-    //     ]
-    //   }
-    // ]
-    // return roots;
   }
 }
 
-// instance for repository ---
 const categoryRepository = new CategoryRepository();
-
-// the repository instance is given to the service. ----- dependency injection.
 export const categoryService = new CategoryService(categoryRepository);

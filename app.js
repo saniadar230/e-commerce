@@ -10,7 +10,8 @@ import {
   ConflictError,
   ValidationError,
 } from "./helperFunctions/apiError.js";
-import categoryRouter from "./features/categories/category.routes.js";
+import authRoutes from "./features/auth/auth.routes.js";
+import categoryRouter from "./categories/category.routes.js";
 import productRouter from "./features/products/product.routes.js";
 import attributeRoutes from "./attributes/attribute.routes.js";
 import attributeValueRoutes from "./attributes/attributeValue.routes.js";
@@ -22,6 +23,8 @@ import campaignRoutes from "./campaigns/campaign.routes.js";
 import errorTranslators from "./errors/translators/index.js";
 import { paymentRoutes } from "./features/payments/payment.routes.js";
 import { AppError } from "./helperFunctions/apiError.js";
+
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -38,6 +41,12 @@ app.use(
     limit: "100kb",
   })
 );
+
+app.use(cookieParser());
+
+app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+
+app.use("/auth", authRoutes);
 
 // Customer Routes
 app.use("/customers", customerRouter);

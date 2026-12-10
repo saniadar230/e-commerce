@@ -14,6 +14,19 @@ export class ValidationError extends AppError {
   }
 }
 
+
+export class ForbiddenError extends AppError {
+  constructor(message = "Access denied") {
+    super(message, 403, "Forbidden");
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = "Authentication required") {
+    super(message, 401, "Unauthorized");
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(message) {
     super(message, 404, "Resource was not found");

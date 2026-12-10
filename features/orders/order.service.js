@@ -100,7 +100,7 @@ export class OrderService {
         variant_id: row.variant_id,
         product_name: row.product_name,
         quantity: row.cart_product_quantity,
-        unit_price: row.variant_price,
+        unit_price: row.variant__price,
         product_description: row.product_description,
       };
     });

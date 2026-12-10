@@ -113,6 +113,7 @@ export class AuthService {
     // refresh token implementation ==============
     // revoke == cancel
     // rotation == cancel+issued the new
+    // reads the refresh token from the httpOnly cookie
     async refresh(rawRefreshToken) {
         // if no token was sent -> throw UnauthorizedError
         if (!rawRefreshToken) {
@@ -152,6 +153,7 @@ export class AuthService {
             // new refresh token 
             const newRefreshToken = generateRefreshToken();
             const newTokenHash = hashRefreshToken(newRefreshToken)
+            // sliding expiration: every rotation resets the 7-day window (intentional)
             const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
             // when token is generated create the refresh session -- save the new session

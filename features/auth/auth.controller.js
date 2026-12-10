@@ -1,6 +1,14 @@
 import authService from "./auth.service.js";
 import { successReponse } from "../../helperFunctions/apiResponse.js";
 
+// security settings
+const refreshCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: "strict",
+    path: "/auth",
+    maxAge: 7 * 24 * 60 * 60 * 1000
+};
 
 export class AuthController {
 
@@ -11,11 +19,15 @@ export class AuthController {
 
     login = async (req, res) => {
         const { email, password } = req.body;
-
         const result = await this.authService.login({ email, password })
+
+        //refreshToken, data == accessToken, user{}
+        const { refreshToken, ...data } = result;
+
+        res.cookie("refreshToken", refreshToken, refreshCookieOptions)
         return successReponse(
             res,
-            result,
+            data,
             200,
             "log-in successful"
         )
@@ -41,15 +53,28 @@ export class AuthController {
 
     }
 
+    // currently its receieivng the refresh token from request body
     refresh = async (req, res) => {
-        const { refreshToken } = req.body;
+        const { refreshToken } = req.cookies;
+
         const result = await this.authService.refresh(refreshToken);
-        return successReponse(res, result, 200, "token refreshed");
+
+        // Extract the newly generated refresh token
+        const { refreshToken: newRefreshToken, ...data } = result;
+
+        // Replace the old cookie
+        res.cookie("refreshToken", newRefreshToken, refreshCookieOptions);
+
+        return successReponse(res, data, 200, "token refreshed");
     }
 
     logout = async (req, res) => {
-        const { refreshToken } = req.body;
+        const { refreshToken } = req.cookies;
+        const { maxAge, ...clearOptions } = refreshCookieOptions;
+
         await this.authService.logout(refreshToken);
+
+        res.clearCookie("refreshToken", clearOptions);
         return successReponse(res, null, 200, "logged out");
     }
 }

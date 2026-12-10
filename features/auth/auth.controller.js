@@ -1,5 +1,5 @@
 import authService from "./auth.service.js";
-import { successReponse } from "../../helperFunctions/apiResponse.js";
+import { successResponse } from "../../helperFunctions/apiResponse.js";
 
 // security settings
 const refreshCookieOptions = {

@@ -11,7 +11,7 @@ import {
   ValidationError,
 } from "./helperFunctions/apiError.js";
 import authRoutes from "./features/auth/auth.routes.js";
-import categoryRouter from "./categories/category.routes.js";
+import categoryRouter from "./features/categories/category.routes.js";
 import productRouter from "./features/products/product.routes.js";
 import attributeRoutes from "./attributes/attribute.routes.js";
 import attributeValueRoutes from "./attributes/attributeValue.routes.js";

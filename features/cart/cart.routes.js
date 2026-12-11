@@ -19,8 +19,10 @@ const adminCartRouter = express.Router();
 const cartRouter = express.Router();
 
 // all routes below these statements are protected
-adminCartRouter.use(requireAuth, adminMiddleware);
 cartRouter.use(requireAuth, customerMiddleware);
+
+adminCartRouter.use(requireAuth, adminMiddleware);
+
 
 adminCartRouter.get(
   "/",

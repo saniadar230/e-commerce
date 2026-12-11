@@ -1,6 +1,13 @@
 import { NotFoundError } from "../../helperFunctions/apiError.js";
 import { CategoryRepository } from "./category.repository.js";
 import { buildMeta } from "../../common/pagination.js";
+import { allowedHeaders } from "./category.constant.js";
+import {
+  validateCsvHeaders,
+  validateRowValues,
+} from "../../helperFunctions/helperFunctions.js";
+import fs from "node:fs/promises";
+import { csvRowSchema } from "./category.validator.js";
 
 class CategoryService {
   constructor(repository) {
@@ -43,6 +50,100 @@ class CategoryService {
     return this.categoryRepository.create({ name, parent_id });
   }
 
+  buildCategories(rows) {
+    const categoriesMap = new Map();
+
+    for (const row of rows) {
+      const key = row.parent_code?.toLowerCase() ?? null;
+
+      if (categoriesMap.has(key)) {
+        const categoriesArray = categoriesMap.get(key);
+        categoriesArray.push({
+          name: row.name,
+          code: row.code.toLowerCase(),
+          parent_code: row.parent_code?.toLowerCase() ?? null,
+        });
+        categoriesMap.set(key, categoriesArray);
+      } else {
+        categoriesMap.set(key, [
+          {
+            name: row.name,
+            code: row.code.toLowerCase(),
+            parent_code: row.parent_code?.toLowerCase() ?? null,
+          },
+        ]);
+      }
+    }
+
+    return categoriesMap;
+  }
+
+  async insertCategoryTree(
+    category,
+    categoriesMap,
+    parent_id = null,
+    inserted
+  ) {
+    console.log(inserted);
+    const createdCategory = await this.categoryRepository.create({
+      name: category.name,
+      parent_id,
+      code: category.code,
+    });
+    inserted.push(createdCategory);
+
+    const children = categoriesMap.get(category.code) || [];
+
+    for (const child of children) {
+      await this.insertCategoryTree(
+        child,
+        categoriesMap,
+        createdCategory.id,
+        inserted
+      );
+    }
+  }
+
+  async bulkCreate(data) {
+    const content = await fs.readFile(`uploads/${data.filename}`, "utf-8");
+
+    await validateCsvHeaders(content, allowedHeaders);
+
+    const rows = await validateRowValues(content, csvRowSchema);
+
+    const codesToSkip = await this.categoryRepository.checkExistingCodes(
+      undefined,
+      rows
+    );
+
+    const codesToSkipArray = codesToSkip.map((obj) => obj.code);
+    const skipped = rows.filter((row) =>
+      codesToSkipArray.includes(row.code.toLowerCase())
+    );
+    const rowsToInsert = rows.filter(
+      (row) => !codesToSkipArray.includes(row.code.toLowerCase())
+    );
+
+    // group rows into categories
+    const categoriesMap = this.buildCategories(rowsToInsert);
+
+    const roots = categoriesMap.get(null) || [];
+
+    const inserted = [];
+
+    for (const root of roots) {
+      await this.insertCategoryTree(root, categoriesMap, null, inserted);
+    }
+
+    return {
+      inserted,
+      summary: {
+        created: inserted.length,
+        skipped: skipped.length,
+      },
+    };
+  }
+
   async updateCategories(id, data) {
     const updated = await this.categoryRepository.patch(id, data);
 
@@ -76,7 +177,7 @@ class CategoryService {
       throw new NotFoundError("category not found");
     }
 
-    return ancestors;
+    return ancestors.reverse();
   }
 
   // ======== category + all its descendants

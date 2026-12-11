@@ -1,6 +1,7 @@
 import { categoryService } from "./category.service.js";
 import { successResponse } from "../../helperFunctions/apiResponse.js";
 import { removeResponseFields } from "../../helperFunctions/helperFunctions.js";
+import { ValidationError } from "../../helperFunctions/apiError.js";
 
 class CategoryController {
   constructor(service) {
@@ -19,6 +20,22 @@ class CategoryController {
       "Categories were retrieved successfully!",
       undefined,
       meta
+    );
+  };
+
+  bulkCreate = async (req, res, next) => {
+    if (!req.file) throw new ValidationError("CSV file is required");
+
+    const result = await this.service.bulkCreate(req.file);
+
+    const createdLength = result.summary.created;
+    const skippedLength = result.summary.skipped;
+
+    return successResponse(
+      res,
+      removeResponseFields(result),
+      201,
+      `${createdLength} categories were created, ${skippedLength} rows were skipped`
     );
   };
 
@@ -86,7 +103,7 @@ class CategoryController {
     );
   };
 
-  async getBreadcrumb(req, res, next) {
+  getBreadcrumb = async (req, res, next) => {
     const { id } = req.params;
 
     const data = await this.service.findAncestorsById(id);
@@ -97,9 +114,9 @@ class CategoryController {
       200,
       "Category breadcrumb retrieved successfully!"
     );
-  }
+  };
 
-  async getDescendants(req, res, next) {
+  getDescendants = async (req, res, next) => {
     const { id } = req.params;
 
     const data = await this.service.findDescendantsById(id);
@@ -110,9 +127,9 @@ class CategoryController {
       200,
       "Category descendants retrieved successfully!"
     );
-  }
+  };
 
-  async getChildren(req, res, next) {
+  getChildren = async (req, res, next) => {
     const { id } = req.params;
 
     const data = await this.service.findDirectChildren(id);
@@ -123,7 +140,7 @@ class CategoryController {
       200,
       "Category children retrieved successfully!"
     );
-  }
+  };
 
   getTree = async (req, res, next) => {
     const data = await this.service.findCategoryTree();

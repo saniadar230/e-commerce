@@ -9,9 +9,9 @@ class CartController {
 
   // arrow functions keep `this` when the router passes them as callbacks
   getCart = async (req, res) => {
-    const { customer_id } = req.query;
+    const customerId = req.auth.id;
 
-    const { data } = await this.cartService.getCart(customer_id);
+    const { data } = await this.cartService.getCart(customerId);
 
     return successResponse(
       res,
@@ -33,11 +33,11 @@ class CartController {
   };
 
   createCart = async (req, res) => {
-    const { customer_id } = req.body;
+    const customerId = req.auth.id;
 
-    const { data } = await this.cartService.createCart(customer_id);
+    const { data } = await this.cartService.createCart(customerId);
 
-    return successReponse(
+    return successResponse(
       res,
       { cart: removeResponseFields(data) },
       200,
@@ -47,8 +47,10 @@ class CartController {
 
   getCartById = async (req, res) => {
     const { cartId } = req.params;
+    const customerId = req.auth.id
 
-    const { data } = await this.cartService.getCartById(cartId);
+    // passing authenticated customer id
+    const { data } = await this.cartService.getCartById(cartId, customerId);
 
     return successResponse(
       res,
@@ -61,10 +63,10 @@ class CartController {
   // ----------- cart item creation
   addCartItem = async (req, res) => {
     const { variant_id } = req.body;
-    const { customer_id } = req.body;
+    const customerId = req.auth.id;
 
     const { cart_id, item } = await this.cartService.addCartItem(
-      customer_id,
+      customerId,
       variant_id,
     );
     const { cart_id: _itemCartId, ...itemFields } = item;
@@ -80,11 +82,14 @@ class CartController {
   updateCartItem = async (req, res) => {
     const { quantity } = req.body;
     const { cartId, variantId } = req.params;
+    const customerId = req.auth.id
+
 
     const { cart_id, item } = await this.cartService.updateCartItem(
       cartId,
       variantId,
-      quantity
+      quantity,
+      customerId
     );
 
     return successResponse(
@@ -101,10 +106,12 @@ class CartController {
 
   removeCartItem = async (req, res) => {
     const { cartId, variantId } = req.params;
+    const customerId = req.auth.id;
 
     const { items } = await this.cartService.removeCartItem(
       cartId,
-      variantId
+      variantId,
+      customerId
     );
 
     return successResponse(

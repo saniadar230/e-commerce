@@ -52,6 +52,7 @@ export const requireAuth = async (req, res, next) => {
             throw new UnauthorizedError("Account is not active");
         }
 
+        // request auth has  c.id, c.name, c.email, cc.role --- cc is credential table
         // Attach customer to req.auth
         req.auth = customer;
 

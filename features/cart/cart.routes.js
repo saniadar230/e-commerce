@@ -9,9 +9,18 @@ import {
   getCartByIdSchema,
 } from "./cart.schema.js";
 import { validate } from "../../middleware/validate.js";
+import { requireAuth } from "../../middleware/requireAuth.js";
+import {
+  customerMiddleware,
+  adminMiddleware
+} from "../../middleware/requireRole.js";
 
 const adminCartRouter = express.Router();
 const cartRouter = express.Router();
+
+// all routes below these statements are protected
+adminCartRouter.use(requireAuth, adminMiddleware);
+cartRouter.use(requireAuth, customerMiddleware);
 
 adminCartRouter.get(
   "/",

@@ -20,7 +20,6 @@ export const orderIdParamsSchema = Joi.object({
 
 // POST /orders
 export const createOrderSchema = Joi.object({
-  customerId: customerId,
   // cartId: uuid.required().messages({
   //   "any.required": "Cart ID is required",
   // }),

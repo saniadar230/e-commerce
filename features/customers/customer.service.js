@@ -43,15 +43,15 @@ export class CustomerService {
     return customer;
   }
 
-  async createCustomer(customerData) {
-    const existing = await this.customerRepo.findByEmail(
-      customerData.email
-    );
-    if (existing)
-      throw new ConflictError("Customer with this email already exists");
+  // async createCustomer(customerData) {
+  //   const existing = await this.customerRepo.findByEmail(
+  //     customerData.email
+  //   );
+  //   if (existing)
+  //     throw new ConflictError("Customer with this email already exists");
 
-    return this.customerRepo.create(customerData);
-  }
+  //   return this.customerRepo.create(customerData);
+  // }
 
   async updateCustomer(id, updateData) {
     const customer = await this.customerRepo.patch(id, updateData, true);

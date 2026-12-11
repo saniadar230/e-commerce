@@ -1,0 +1,13 @@
+code,name,parent_code
+ELEC,Electronics,
+MOB,Mobiles,ELEC
+SMART,Smartphones,MOB
+FEAT,Feature Phones,MOB
+MOB-ACC,Mobile Accessories,MOB
+COMP,Computers,ELEC
+MON,Monitors,COMP
+LAP,Laptops,COMP
+DESK,Desktops,COMP
+COMP-ACC,Computer Accessories,COMP
+TV,Televisions,ELEC
+AUDIO,Audio,ELEC

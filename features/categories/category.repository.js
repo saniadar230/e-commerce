@@ -10,14 +10,30 @@ export class CategoryRepository extends BaseRepository {
     super("categories", ["name"]);
   }
 
-  async create({ name, parent_id, client = pool }) {
+  async create({ name, parent_id, code, client = pool }) {
     const result = await client.query(
       `
-      INSERT INTO ${this.tableName} (parent_id, name)
-      VALUES ($1, $2)
+      INSERT INTO ${this.tableName} (parent_id, name, code)
+      VALUES ($1, $2, $3)
       RETURNING *`,
-      [parent_id, name]
+      [parent_id, name, code]
     );
+
+    return result.rows[0];
+  }
+
+  async checkExistingCodes(client = pool, valuesArray) {
+    const valuesString = valuesArray
+      .map((value) => {
+        return `'${value.code.toLowerCase()}'`;
+      })
+      .join(",");
+
+    const result = await client.query(
+      `SELECT code FROM categories WHERE code IN (${valuesString});`
+    );
+
+    return result.rows;
   }
 
   async getTopLevelCategories() {
@@ -27,14 +43,37 @@ export class CategoryRepository extends BaseRepository {
   }
 
   async getAllAncestors(id) {
-    // @> contains in sql
-    const sql = `select * from ${this.tableName} where path @> (select path from ${this.tableName} where id = $1) order by nlevel(path)`;
+    const sql = `
+    WITH RECURSIVE category_tree AS (
+        -- root
+      SELECT id, name, parent_id FROM categories
+      WHERE id = $1
+      
+      UNION ALL
+      
+      SELECT c.id, c.name, c.parent_id FROM categories c
+      INNER JOIN category_tree ON 
+      category_tree.parent_id = c.id
+	  )
+    SELECT * FROM  category_tree;`;
     const result = await pool.query(sql, [id]);
     return result.rows;
   }
 
   async getAllDescendants(id) {
-    const sql = `select * from ${this.tableName} where path <@ (select path from ${this.tableName} where id = $1) order by path`;
+    const sql = `
+    WITH RECURSIVE category_tree AS (
+        -- root
+      SELECT id, name, parent_id FROM categories
+      WHERE id = $1
+      
+      UNION ALL
+      
+      SELECT c.id, c.name, c.parent_id FROM categories c
+      INNER JOIN category_tree ON 
+      category_tree.id = c.parent_id
+	  )
+    SELECT * FROM  category_tree;`;
     const result = await pool.query(sql, [id]);
     return result.rows;
   }

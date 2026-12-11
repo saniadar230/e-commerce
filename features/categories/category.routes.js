@@ -8,10 +8,12 @@ import {
   listQuerySchema,
   updateCategorySchema,
 } from "./category.validator.js";
+import { upload } from "../../config/multer.js";
 
 const router = Router();
 
 router.get("/", validate(listQuerySchema, "query"), controller.getAll);
+router.post("/bulk", upload.single("bulkCategories"), controller.bulkCreate);
 router.get("/top-level", controller.getTopLevel);
 router.get("/tree", controller.getTree);
 

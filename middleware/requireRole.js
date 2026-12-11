@@ -2,7 +2,7 @@ import { UnauthorizedError, ForbiddenError } from "../helperFunctions/apiError.j
 
 // closure === can access outer variable even after it stops the execution
 // higher order function === a function that takes another function as an argument  ||  returns a function
-// || don't need to fullfil both conditions -- one is enough for completeing the requirement
+// || don't need to fullfil both conditions -- one is enough for completeing the requirement of higher order function
 function requireRole(...allowedRoles) {
     return (req, res, next) => {
         try {
@@ -23,5 +23,5 @@ function requireRole(...allowedRoles) {
 }
 
 // ...allowedRoles --- rest parameter == collects arguments into an arry
-const adminMiddlware = requireRole("admin")
-const customerMiddleware = requireRole("customer")
+export const adminMiddleware = requireRole("admin")
+export const customerMiddleware = requireRole("customer")

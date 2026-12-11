@@ -1,7 +1,7 @@
 
 import Joi from "joi"
 import { UnauthorizedError } from "../helperFunctions/apiError.js";
-import { verifyAccessToken } from "../helperFunctions/jwt.js";
+import { verifyAccessToken } from "../helperFunctions/token.util.js";
 import AuthRepository from "../features/auth/auth.repository.js";
 
 const authRepository = new AuthRepository();

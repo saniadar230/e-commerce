@@ -2,13 +2,22 @@ import { Router } from "express";
 import { validate } from "../../middleware/validate.js";
 import { variantController as controller } from "./variant.controller.js";
 import { createVariantSchema, updateVariantSchema, variantIdParamSchema, listVariantQuerySchema } from "./variant.validator.js";
+import { requireAuth } from "../../middleware/requireAuth.js";
+import { adminMiddleware } from "../../middleware/requireRole.js";
 
 const router = Router();
 
-router.post("/", validate(createVariantSchema, "body",), controller.create);
+// admin only
+router.post("/", requireAuth, adminMiddleware, validate(createVariantSchema, "body",), controller.create);
+
+// public
 router.get("/", validate(listVariantQuerySchema, "query",), controller.getAll);
+
+// public
 router.get("/:id", validate(variantIdParamSchema, "params"), controller.getById);
-router.patch("/:id", validate(variantIdParamSchema, "params"), validate(updateVariantSchema), controller.update);
-router.delete("/:id", validate(variantIdParamSchema, "params"), controller.remove);
+// admin only
+router.patch("/:id", requireAuth, adminMiddleware, validate(variantIdParamSchema, "params"), validate(updateVariantSchema), controller.update);
+// admin only
+router.delete("/:id", requireAuth, adminMiddleware, validate(variantIdParamSchema, "params"), controller.remove);
 
 export default router;

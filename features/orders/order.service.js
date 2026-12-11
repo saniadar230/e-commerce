@@ -31,8 +31,10 @@ export class OrderService {
   }
 
   // ---------- LIST ----------
-  async getAllOrders(pageNo, pageSize, sortBy, customer_id) {
-    const totalRecords = await this.orderRepository.countAll();
+  async getAllOrders(pageNo, pageSize, sortBy, customerId) {
+    const totalRecords = customerId
+      ? await this.orderRepository.countByCustomer(customerId)
+      : await this.orderRepository.countAll()
     this.#assertPageInRange(pageNo, pageSize, totalRecords);
 
     const { limit, offset } = getPagination(pageNo, pageSize);
@@ -100,7 +102,8 @@ export class OrderService {
         variant_id: row.variant_id,
         product_name: row.product_name,
         quantity: row.cart_product_quantity,
-        unit_price: row.variant__price,
+        // calculated above
+        unit_price: unitPrice,
         product_description: row.product_description,
       };
     });

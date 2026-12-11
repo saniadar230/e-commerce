@@ -1,6 +1,7 @@
 import stripe from "../../config/stripe.js";
 import { BaseRepository } from "../../common/BaseRepository.js";
 import pool from "../../db/db.js";
+import { ValidationError } from "../../helperFunctions/apiError.js";
 
 export default class PaymentRepository extends BaseRepository {
   constructor() {
@@ -51,11 +52,22 @@ export default class PaymentRepository extends BaseRepository {
     return r.rows;
   }
 
-  async findById(paymentId) {
-    const r = await pool.query(`SELECT * FROM payments where payment_id = $1`, [
-      paymentId,
-    ]);
-    return r.rows[0];
+  async findById(paymentId, customerId = null) {
+    const values = [paymentId];
+
+    let query = `
+      SELECT * FROM payments
+      WHERE payment_id = $1
+    `;
+
+    if (customerId) {
+      values.push(customerId);
+      query += ` AND customer_id = $2`;
+    }
+
+    const result = await pool.query(query, values);
+
+    return result.rows[0] ?? null;
   }
 
   async markAsPaid(paymentId) {

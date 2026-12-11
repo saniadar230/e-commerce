@@ -3,6 +3,7 @@ import {
   ConflictError,
   NotFoundError,
   ValidationError,
+  ForbiddenError
 } from "../../helperFunctions/apiError.js";
 import CartRepository from "./cart.repository.js";
 import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust path
@@ -10,6 +11,15 @@ import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust
 class CartService {
   constructor(cartRepository = new CartRepository()) {
     this.cartRepository = cartRepository;
+  }
+
+  //cart owner access
+  #assertCartOwner(cart, customerId) {
+    if (cart.customer_id !== customerId) {
+      throw new ForbiddenError(
+        "You don't have permission to access this cart"
+      );
+    }
   }
 
   // ===== private helpers (shared checks) =====
@@ -79,6 +89,8 @@ class CartService {
     const cart = await this.cartRepository.findCartById(cart_id);
     if (!cart) throw new NotFoundError("Cart not found");
 
+    this.#assertCartOwner(cart, customerId);
+
     const items = await this.cartRepository.findCartProductsWithoutPagination(
       cart.id,
     );
@@ -120,7 +132,7 @@ class CartService {
         forUpdate: false,
       });
       if (!cart) {
-        cart = await this.cartRepository.createCart(customer_id, client);   
+        cart = await this.cartRepository.createCart(customer_id, client);
       }
 
       if (cart.status !== "active") {
@@ -161,6 +173,9 @@ class CartService {
         forUpdate: true,
       });
       if (!cart) throw new NotFoundError("Cart not found");
+
+      this.#assertCartOwner(cart, customerId);
+
       if (cart.status !== "active") {
         throw new ConflictError("Cannot update an inactive cart");
       }
@@ -213,6 +228,9 @@ class CartService {
         forUpdate: true,
       });
       if (!cart) throw new NotFoundError("Cart not found");
+
+      this.#assertCartOwner(cart, customerId);
+
       if (cart.status !== "active") {
         throw new ConflictError("Cannot remove items from an inactive cart");
       }

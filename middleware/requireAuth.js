@@ -1,7 +1,7 @@
 
 import Joi from "joi"
 import { UnauthorizedError } from "../helperFunctions/apiError.js";
-import { verifyAccessToken } from "../helperFunctions/jwt.js";
+import { verifyAccessToken } from "../helperFunctions/token.util.js";
 import AuthRepository from "../features/auth/auth.repository.js";
 
 const authRepository = new AuthRepository();
@@ -52,6 +52,7 @@ export const requireAuth = async (req, res, next) => {
             throw new UnauthorizedError("Account is not active");
         }
 
+        // request auth has  c.id, c.name, c.email, cc.role --- cc is credential table
         // Attach customer to req.auth
         req.auth = customer;
 

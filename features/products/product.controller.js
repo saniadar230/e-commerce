@@ -21,22 +21,20 @@ class ProductController {
   }
 
   // POST /products
-  async create(req, res, next) {
-    try {
-      const product = await this.service.create(req.body);
+  // Express 5 forwards async errors to the error handler automatically,
+  // so no try/catch or next() is needed here
+  async create(req, res) {
+    const product = await this.service.create(req.body);
 
-      return successResponse(
-        res,
-        removeResponseFields(product),
-        201,
-        "product created successfully"
-      );
-    } catch (error) {
-      next(error);
-    }
+    return successResponse(
+      res,
+      removeResponseFields(product),
+      201,
+      "product created successfully"
+    );
   }
 
-  async bulkCreate(req, res, next) {
+  async bulkCreate(req, res) {
     const result = await this.service.bulkCreate(req.file);
 
     const created = result.summary.productsCreated;

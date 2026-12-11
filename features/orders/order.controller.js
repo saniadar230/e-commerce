@@ -29,14 +29,17 @@ export class OrderController {
   };
 
   getOrderById = async (req, res) => {
-    const result = await this.orderService.getOrderById(req.params.orderId);
+    const customerId =
+      req.auth.role === "admin" ? null : req.auth.id;
+
+    const result = await this.orderService.getOrderById(req.params.orderId, customerId);
     return successResponse(res, result, 200, "Order was retrieved successfully");
   };
 
   // Customer
   createOrder = async (req, res) => {
+    const customerId = req.auth.id;
     const {
-      customerId,
       status,
       customerName,
       customerEmail,
@@ -67,16 +70,24 @@ export class OrderController {
       req.body.status
     );
 
-    return successResponse(res, result, 200, "order status was updated");
+    return successResponse(res, result, 200, "order status is updated");
   };
 
   getCustomerOrders = async (req, res) => {
-    const { customer_id, pageNo, pageSize, sortBy } = req.query;
+    const { pageNo, pageSize, sortBy } = req.query;
+
+    // if role is admin id from the URL
+    // and customer can see only its own orders
+    const customerId =
+      req.auth.role === "admin"
+        ? req.query.customerId
+        : req.auth.id
+
     const result = await this.orderService.getCustomerOrders(
-      customer_id,
+      customerId,
       pageNo,
       pageSize,
-      sortBy
+      sortBy,
     );
     return successResponse(
       res,
@@ -88,9 +99,14 @@ export class OrderController {
   };
 
   getCustomerOrderById = async (req, res) => {
+    // customer can see only his orders 
+    const customerId =
+      req.auth.role === "admin"
+        ? undefined
+        : req.auth.id
     const result = await this.orderService.getOrderById(
       req.params.orderId,
-      req.query.customer_id
+      customerId,
     );
     return successResponse(res, result, 200, "Order was retrieved successfully");
   };

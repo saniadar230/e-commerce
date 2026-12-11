@@ -35,22 +35,22 @@ class CustomerController {
     );
   };
 
-  createCustomer = async (req, res) => {
-    const { name, email, delivery_address } = req.body;
+  // createCustomer = async (req, res) => {
+  //   const { name, email, delivery_address } = req.body;
 
-    const customer = await this.customerService.createCustomer({
-      name,
-      email,
-      delivery_address,
-    });
+  //   const customer = await this.customerService.createCustomer({
+  //     name,
+  //     email,
+  //     delivery_address,
+  //   });
 
-    return successResponse(
-      res,
-      removeResponseFields([customer])[0],
-      201,
-      "Customer was created successfully!"
-    );
-  };
+  //   return successResponse(
+  //     res,
+  //     removeResponseFields([customer])[0],
+  //     201,
+  //     "Customer was created successfully!"
+  //   );
+  // };
 
   updateCustomer = async (req, res) => {
     const { name, delivery_address } = req.body;

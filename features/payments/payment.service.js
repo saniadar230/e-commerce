@@ -36,8 +36,8 @@ class PaymentService {
     };
   }
 
-  async findById(paymentId) {
-    const payment = await this.paymentRepository.findById(paymentId);
+  async findById(paymentId, customerId = null) {
+    const payment = await this.paymentRepository.findById(paymentId, customerId);
     if (!payment) throw new NotFoundError("Payment not found");
 
     return {

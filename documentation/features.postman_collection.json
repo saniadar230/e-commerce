@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b4592eae-9e15-4b49-9135-b358cd881a6f",
     "name": "SQL Project API - Features",
-    "description": "Requests for the routes defined in the features/ folder and mounted by app.js. Set baseUrl to the running API URL.",
+    "description": "Requests for the routes currently defined in features/ and mounted by app.js. Set baseUrl to the running API URL. Protected requests use accessToken or adminAccessToken collection variables; log in first.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -45,23 +45,34 @@
       "key": "categoryId",
       "value": "550e8400-e29b-41d4-a716-446655440005",
       "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Customers",
+      "name": "Auth",
       "item": [
         {
-          "name": "List Customers",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/customers?pageNo=1&pageSize=10&sortBy=asc&search="
-          },
-          "response": []
-        },
-        {
-          "name": "Create Customer",
+          "name": "Sign Up Customer",
           "request": {
             "method": "POST",
             "header": [
@@ -70,15 +81,176 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/customers",
+            "url": "{{baseUrl}}/auth/signup",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha.khan@example.com\",\n  \"delivery_address\": \"Karachi, Pakistan\"\n}",
+              "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha.khan@example.com\",\n  \"password\": \"ChangeMe123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "description": "Creates a customer account. Signup does not accept a role. The test script saves the returned customer ID."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.id) {",
+                  "  pm.collectionVariables.set(\"customerId\", response.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log In Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayesha.khan@example.com\",\n  \"password\": \"ChangeMe123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Saves the returned customer access token and ID. The refresh token is set as an httpOnly cookie and is retained by Postman."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.accessToken) {",
+                  "  pm.collectionVariables.set(\"accessToken\", response.data.accessToken);",
+                  "  if (response.data.user && response.data.user.id) pm.collectionVariables.set(\"customerId\", response.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log In Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use credentials for an existing admin account; signup only creates customer accounts. Saves the admin access token for admin-only requests."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.accessToken) {",
+                  "  pm.collectionVariables.set(\"adminAccessToken\", response.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Uses the refreshToken cookie saved by Postman after login and replaces it with the rotated cookie."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.accessToken) {",
+                  "  pm.collectionVariables.set(\"accessToken\", response.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log Out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Uses the refreshToken cookie saved by Postman and clears the customer access token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"accessToken\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/customers?pageNo=1&pageSize=10&sortBy=asc&search=",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -88,7 +260,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/customers/{{customerId}}"
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -111,6 +293,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -120,7 +312,17 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/customers/{{customerId}}"
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -134,7 +336,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&page=1&limit=10"
+            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&page=1&limit=10",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -143,7 +355,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/carts/current?customer_id={{customerId}}"
+            "url": "{{baseUrl}}/carts/current?customer_id={{customerId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -152,7 +374,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/carts/{{cartId}}"
+            "url": "{{baseUrl}}/carts/{{cartId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -175,6 +407,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -198,6 +440,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -207,7 +459,50 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/carts/{{cartId}}/items/{{variantId}}"
+            "url": "{{baseUrl}}/carts/{{cartId}}/items/{{variantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/carts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -221,7 +516,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/orders?pageNo=1&pageSize=10&sortBy=desc"
+            "url": "{{baseUrl}}/orders?pageNo=1&pageSize=10&sortBy=DESC",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -238,12 +543,22 @@
             "url": "{{baseUrl}}/orders",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"customerName\": \"Ayesha Khan\",\n  \"customerEmail\": \"ayesha.khan@example.com\",\n  \"customerPhoneNum\": \"+923001234567\",\n  \"delivery_address\": \"Karachi, Pakistan\",\n  \"paymentType\": \"cod\"\n}",
+              "raw": "{\n  \"customerName\": \"Ayesha Khan\",\n  \"customerEmail\": \"ayesha.khan@example.com\",\n  \"customerPhoneNum\": \"+923001234567\",\n  \"delivery_address\": \"Karachi, Pakistan\",\n  \"paymentType\": \"card\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -267,6 +582,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -276,7 +601,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/orders/{{orderId}}"
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -291,6 +626,26 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/categories?pageNo=1&pageSize=10&sortBy=ASC"
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Create Categories (CSV)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories/bulk",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "bulkCategories",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Choose a CSV file with headers: code,name,parent_code. A blank parent_code represents a root category. Sample file: documentation/categories_sample.csv."
           },
           "response": []
         },
@@ -436,6 +791,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -454,6 +819,16 @@
                   "key": "bulkProducts",
                   "type": "file",
                   "src": []
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
                 }
               ]
             }
@@ -488,6 +863,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -497,7 +882,17 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/products/{{productId}}"
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -534,6 +929,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -566,6 +971,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": []
@@ -575,7 +990,17 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/variants/{{variantId}}"
+            "url": "{{baseUrl}}/variants/{{variantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -589,7 +1014,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/payments?pageNo=1&pageSize=10&sortBy=ASC"
+            "url": "{{baseUrl}}/payments?pageNo=1&pageSize=10&sortBy=ASC",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -598,7 +1033,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/payments/{{paymentId}}"
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -607,7 +1052,17 @@
           "request": {
             "method": "PATCH",
             "header": [],
-            "url": "{{baseUrl}}/payments/{{paymentId}}/mark-as-paid"
+            "url": "{{baseUrl}}/payments/{{paymentId}}/mark-as-paid",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -629,14 +1084,14 @@
             "url": "{{baseUrl}}/webhooks",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": \"evt_replace_with_a_real_stripe_event\",\n  \"object\": \"event\",\n  \"type\": \"payment_intent.succeeded\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"pi_replace_with_a_real_payment_intent\"\n    }\n  }\n}",
+              "raw": "{\n  \"id\": \"evt_replace_with_a_real_stripe_event\",\n  \"object\": \"event\",\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_replace_with_a_real_session\",\n      \"object\": \"checkout.session\",\n      \"payment_status\": \"paid\"\n    }\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Stripe signature verification is required. Send this endpoint a real Stripe-signed event using the Stripe CLI or Dashboard; a plain Postman request will fail verification."
+            "description": "A plain Postman request will fail Stripe signature verification. Use Stripe CLI to forward a real signed checkout.session.completed event to this endpoint."
           },
           "response": []
         }

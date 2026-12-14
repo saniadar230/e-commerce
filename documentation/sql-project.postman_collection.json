@@ -159,7 +159,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&page=1&limit=10"
+            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&pageNo=1&pageSize=10"
           },
           "response": []
         },
@@ -315,7 +315,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/products?page=1&limit=10&search="
+            "url": "{{baseUrl}}/products?pageNo=1&pageSize=10&search="
           },
           "response": []
         },
@@ -491,7 +491,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/categories?page=1&limit=10"
+            "url": "{{baseUrl}}/categories?pageNo=1&pageSize=10"
           },
           "response": []
         },
@@ -655,7 +655,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/attributes?page=1&limit=10&is_active=true"
+            "url": "{{baseUrl}}/attributes?pageNo=1&pageSize=10&is_active=true"
           },
           "response": []
         },
@@ -733,7 +733,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/attribute-values?attribute_id={{attributeId}}&page=1&limit=10"
+            "url": "{{baseUrl}}/attribute-values?attribute_id={{attributeId}}&pageNo=1&pageSize=10"
           },
           "response": []
         },
@@ -811,7 +811,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/regions?page=1&limit=10"
+            "url": "{{baseUrl}}/regions?pageNo=1&pageSize=10"
           },
           "response": []
         },
@@ -889,7 +889,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/promotions?page=1&limit=10"
+            "url": "{{baseUrl}}/promotions?pageNo=1&pageSize=10"
           },
           "response": []
         },
@@ -967,7 +967,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/campaigns?page=1&limit=10"
+            "url": "{{baseUrl}}/campaigns?pageNo=1&pageSize=10"
           },
           "response": []
         },

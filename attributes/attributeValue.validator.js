@@ -17,6 +17,6 @@ export const attributeValueIdParamSchema = Joi.object({
 
 export const listAttributeValueQuerySchema = Joi.object({
     attribute_id: Joi.number().integer().positive(),
-    page: Joi.number().integer().min(1),
-    limit: Joi.number().integer().min(1).max(100),
+    pageNo: Joi.number().integer().min(1).default(1),
+    pageSize: Joi.number().integer().min(1).max(100).default(10),
 });

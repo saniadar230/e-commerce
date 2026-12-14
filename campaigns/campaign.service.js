@@ -12,12 +12,12 @@ class CampaignService {
   }
 
   async getAll(query) {
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
     const { data, total } = await this.campaignRepository.findAll({
       limit,
       offset,
     });
-    return { data, meta: buildMeta({ page, limit, total }) };
+    return { data, meta: buildMeta({ pageNo, pageSize, total }) };
   }
 
   async getById(id) {

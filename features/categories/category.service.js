@@ -1,6 +1,6 @@
 import { NotFoundError } from "../../helperFunctions/apiError.js";
 import { CategoryRepository } from "./category.repository.js";
-import { buildMeta } from "../../common/pagination.js";
+import { buildMeta, getPagination } from "../../common/pagination.js";
 import { allowedHeaders } from "./category.constant.js";
 import {
   validateCsvHeaders,
@@ -15,12 +15,17 @@ class CategoryService {
   }
 
   async findAll({ pageNo, pageSize }) {
+    const pagination = getPagination({ pageNo, pageSize });
     const { data, total } = await this.categoryRepository.findAll({
-      pageNo,
-      pageSize,
+      limit: pagination.limit,
+      offset: pagination.offset,
     });
 
-    const meta = buildMeta({ pageNo, pageSize, total });
+    const meta = buildMeta({
+      pageNo: pagination.pageNo,
+      pageSize: pagination.pageSize,
+      total,
+    });
 
     return {
       data,
@@ -182,12 +187,13 @@ class CategoryService {
 
   // ======== category + all its descendants
   async findDescendantsById(id) {
-    const descendants = await this.categoryRepository.getAllDescendants(id);
+    const category = await this.categoryRepository.findById(id);
 
-    // same reason: parent is included, so empty = id doesn't exist
-    if (descendants.length === 0) {
-      throw new NotFoundError("category not found");
+    if (!category) {
+      throw new NotFoundError("Category not found");
     }
+
+    const descendants = await this.categoryRepository.getAllDescendants(id);
 
     return descendants;
   }

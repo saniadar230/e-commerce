@@ -18,7 +18,7 @@ class PaymentService {
     const totalRecords = await this.paymentRepository.countAll();
     this.paymentRepository.assertPageInRange(pageNo, pageSize, totalRecords);
 
-    const { limit, offset } = getPagination(pageNo, pageSize);
+    const { limit, offset } = getPagination({ pageNo, pageSize });
     const orders = await this.paymentRepository.findAll(
       sortBy,
       limit,
@@ -28,8 +28,8 @@ class PaymentService {
 
     return {
       pagination: buildMeta({
-        page: pageNo,
-        limit: pageSize,
+        pageNo,
+        pageSize,
         total: totalRecords,
       }),
       data: removeResponseFields(orders),

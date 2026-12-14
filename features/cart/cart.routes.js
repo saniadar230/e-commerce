@@ -4,7 +4,6 @@ import {
   addCartItemSchema,
   cartItemParamsSchema,
   getAllCartsQuerySchema,
-  getCartSchema,
   updateCartItemSchema,
   getCartByIdSchema,
 } from "./cart.schema.js";
@@ -15,13 +14,10 @@ import {
   adminMiddleware,
 } from "../../middleware/requireRole.js";
 
-const adminCartRouter = express.Router();
 const cartRouter = express.Router();
 
 // all customer routes below are protected
 cartRouter.use(requireAuth, customerMiddleware);
-
-adminCartRouter.use(requireAuth, adminMiddleware);
 
 
 adminCartRouter.get(
@@ -32,22 +28,33 @@ adminCartRouter.get(
   cartController.getAllCarts
 );
 
-cartRouter.get("/current", cartController.getCart);
+cartRouter.get(
+  "/current",
+  requireAuth,
+  customerMiddleware,
+  cartController.getCart
+);
 
 cartRouter.get(
   "/:cartId",
+  requireAuth,
+  customerMiddleware,
   validate(getCartByIdSchema, "params"),
   cartController.getCartById
 );
 
 cartRouter.post(
   "/items",
+  requireAuth,
+  customerMiddleware,
   validate(addCartItemSchema, "body"),
   cartController.addCartItem
 );
 
 cartRouter.patch(
   "/:cartId/items/:variantId",
+  requireAuth,
+  customerMiddleware,
   validate(cartItemParamsSchema, "params"),
   validate(updateCartItemSchema, "body"),
   cartController.updateCartItem
@@ -55,9 +62,10 @@ cartRouter.patch(
 
 cartRouter.delete(
   "/:cartId/items/:variantId",
+  requireAuth,
+  customerMiddleware,
   validate(cartItemParamsSchema, "params"),
   cartController.removeCartItem
 );
 
-export { adminCartRouter };
 export default cartRouter;

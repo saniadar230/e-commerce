@@ -37,7 +37,7 @@ class AttributeValueService {
   }
 
   async getAll(query) {
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
 
     if (query.attribute_id) {
       await this.#ensureAttributeExists(query.attribute_id);
@@ -48,7 +48,7 @@ class AttributeValueService {
       offset,
       attribute_id: query.attribute_id,
     });
-    return { data, meta: buildMeta({ page, limit, total }) };
+    return { data, meta: buildMeta({ pageNo, pageSize, total }) };
   }
 
   async getById(id) {

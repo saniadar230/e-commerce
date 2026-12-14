@@ -97,7 +97,7 @@ class CartService {
 
   async getAllCarts(query = {}) {
     // page / limit / offset math lives in one place
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
     const { customer_id, search = "", sortBy = "asc" } = query;
 
     const { data, total } = await this.cartRepository.findAll({
@@ -108,10 +108,10 @@ class CartService {
       sortBy,
     });
 
-    const meta = buildMeta({ page, limit, total });
+    const meta = buildMeta({ pageNo, pageSize, total });
 
     // an empty result on page 1 is fine; only reject pages past the end
-    if (total > 0 && page > meta.totalPages)
+    if (total > 0 && pageNo > meta.totalPages)
       throw new ValidationError(
         `Page number cannot be greater than total number of pages: ${meta.totalPages}`
       );
@@ -157,7 +157,16 @@ class CartService {
       }
       await this.cartRepository.touch(cart.id, { client });
 
-      return { cart_id: cart.id, item };
+      const updatedCart = await this.cartRepository.findCartById(cart.id, {
+        client,
+      });
+      const items = await this.cartRepository.findCartProductsWithoutPagination(
+        cart.id,
+        client
+      );
+      const { id, ...cartFields } = updatedCart;
+
+      return { cart_id: id, ...cartFields, items };
     });
   }
 

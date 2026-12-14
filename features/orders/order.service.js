@@ -37,7 +37,7 @@ export class OrderService {
       : await this.orderRepository.countAll();
     this.#assertPageInRange(pageNo, pageSize, totalRecords);
 
-    const { limit, offset } = getPagination(pageNo, pageSize);
+    const { limit, offset } = getPagination({ pageNo, pageSize });
     const orders = await this.orderRepository.findAll(
       sortBy,
       limit,
@@ -47,8 +47,8 @@ export class OrderService {
 
     return {
       pagination: buildMeta({
-        page: pageNo,
-        limit: pageSize,
+        pageNo,
+        pageSize,
         total: totalRecords,
       }),
       data: removeResponseFields(orders),
@@ -59,7 +59,7 @@ export class OrderService {
     const totalRecords = await this.orderRepository.countByCustomer(customerId);
     this.#assertPageInRange(pageNo, pageSize, totalRecords);
 
-    const { limit, offset } = getPagination(pageNo, pageSize);
+    const { limit, offset } = getPagination({ pageNo, pageSize });
     const orders = await this.orderRepository.findByCustomer(
       customerId,
       sortBy,
@@ -68,7 +68,7 @@ export class OrderService {
     );
 
     return {
-      pagination: buildMeta(pageNo, pageSize, totalRecords),
+      pagination: buildMeta({ pageNo, pageSize, total: totalRecords }),
       data: removeResponseFields(orders),
     };
   }

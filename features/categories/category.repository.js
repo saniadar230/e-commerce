@@ -37,7 +37,7 @@ export class CategoryRepository extends BaseRepository {
   }
 
   async getTopLevelCategories() {
-    const sql = `select * from ${this.tableName} where parent_id is null order by id`;
+    const sql = `select * from ${this.tableName} where parent_id is null and is_deleted = false order by id`;
     const result = await pool.query(sql);
     return result.rows;
   }
@@ -47,13 +47,14 @@ export class CategoryRepository extends BaseRepository {
     WITH RECURSIVE category_tree AS (
         -- root
       SELECT id, name, parent_id FROM categories
-      WHERE id = $1
+      WHERE id = $1 AND is_deleted = false
       
       UNION ALL
       
       SELECT c.id, c.name, c.parent_id FROM categories c
       INNER JOIN category_tree ON 
       category_tree.parent_id = c.id
+      WHERE c.is_deleted = false
 	  )
     SELECT * FROM  category_tree;`;
     const result = await pool.query(sql, [id]);
@@ -63,7 +64,6 @@ export class CategoryRepository extends BaseRepository {
   async getAllDescendants(id) {
     const sql = `
     WITH RECURSIVE category_tree AS (
-        -- root
       SELECT id, name, parent_id FROM categories
       WHERE id = $1
       
@@ -73,7 +73,7 @@ export class CategoryRepository extends BaseRepository {
       INNER JOIN category_tree ON 
       category_tree.id = c.parent_id
 	  )
-    SELECT * FROM  category_tree;`;
+    SELECT * FROM  category_tree where id != $1;`;
     const result = await pool.query(sql, [id]);
     return result.rows;
   }

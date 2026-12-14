@@ -69,7 +69,7 @@ class VariantService {
   // -------- get all variants ------
 
   async findAll(query) {
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
     const { product_id, search, searchColumn } = query;
 
     const { data, total } = await this.variantRepository.findAll({
@@ -85,7 +85,7 @@ class VariantService {
 
     return {
       data: formattedData,
-      meta: buildMeta({ page, limit, total }),
+      meta: buildMeta({ pageNo, pageSize, total }),
     };
   }
 

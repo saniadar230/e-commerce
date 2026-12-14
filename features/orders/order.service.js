@@ -260,7 +260,7 @@ export class OrderService {
       if (order.payment_type === "card") {
         // card: Stripe is the source of truth (webhook saved it)
         if (payment.status !== "paid") {
-          throw new Error("Stripe payment is not completed for this order");
+          throw new ValidationError("Stripe payment is not completed for this order");
         }
       } else if (order.payment_type === "cod") {
         // COD: admin confirms, so update the payment record too

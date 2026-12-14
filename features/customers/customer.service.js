@@ -15,7 +15,7 @@ export class CustomerService {
 
   async getAllCustomers(query) {
     // page / limit / offset math lives in one place
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
     const { search = "", sortBy = "asc" } = query;
 
     const { data, total } = await this.customerRepo.findAll({
@@ -25,10 +25,10 @@ export class CustomerService {
       sortBy,
     });
 
-    const meta = buildMeta({ page, limit, total });
+    const meta = buildMeta({ pageNo, pageSize, total });
 
     // an empty result on page 1 is fine; only reject pages past the end
-    if (total > 0 && page > meta.totalPages)
+    if (total > 0 && pageNo > meta.totalPages)
       throw new ValidationError(
         `Page number cannot be greater than total number of pages: ${meta.totalPages}`
       );

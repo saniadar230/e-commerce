@@ -25,11 +25,6 @@ export const generateAccessToken = (customerId) => {
 export const verifyAccessToken = (token) => {
   const decoded = jwt.decode(token);
 
-  console.log({
-    iat: new Date(decoded.iat * 1000),
-    exp: new Date(decoded.exp * 1000),
-    now: new Date(),
-  });
   return jwt.verify(token, process.env.JWT_ACCESS_SECRET, {
     algorithms: ["HS256"],
   });

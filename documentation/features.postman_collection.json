@@ -336,7 +336,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&page=1&limit=10",
+            "url": "{{baseUrl}}/carts?customer_id={{customerId}}&pageNo=1&pageSize=10",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -769,7 +769,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/products?page=1&limit=10&search=&category_id={{categoryId}}",
+              "raw": "{{baseUrl}}/products?pageNo=1&pageSize=10&search=&category_id={{categoryId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -778,11 +778,11 @@
               ],
               "query": [
                 {
-                  "key": "page",
+                  "key": "pageNo",
                   "value": "1"
                 },
                 {
-                  "key": "limit",
+                  "key": "pageSize",
                   "value": "10"
                 },
                 {

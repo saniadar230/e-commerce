@@ -65,15 +65,11 @@ class CartController {
     const { variant_id } = req.body;
     const customerId = req.auth.id;
 
-    const { cart_id, item } = await this.cartService.addCartItem(
-      customerId,
-      variant_id
-    );
-    const { cart_id: _itemCartId, ...itemFields } = item;
+    const cart = await this.cartService.addCartItem(customerId, variant_id);
 
     return successResponse(
       res,
-      { cart_id, item: removeResponseFields([itemFields])[0] },
+      removeResponseFields(cart),
       200,
       "Item was inserted into the bag succesfully!"
     );

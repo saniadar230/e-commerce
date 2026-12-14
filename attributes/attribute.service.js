@@ -12,7 +12,7 @@ class AttributeService {
   }
 
   async getAll(query) {
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
     const isActive = query.is_active === undefined ? null : String(query.is_active) === "true"
     const { data, total } = await this.attributeRepository.findAll({
       limit,
@@ -21,7 +21,7 @@ class AttributeService {
     });
     // query.is_active may arrive as "true"/"false" (string) or a boolean
 
-    return { data, meta: buildMeta({ page, limit, total }) };
+    return { data, meta: buildMeta({ pageNo, pageSize, total }) };
   }
 
   async getById(id) {

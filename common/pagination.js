@@ -1,16 +1,19 @@
 // one place for page/limit/offset math -- every service reuses this
 export function getPagination(query) {
-  const page = Math.max(parseInt(query.page, 10) || 1, 1);
-  const limit = Math.min(Math.max(parseInt(query.limit, 10) || 10, 1), 100);
-  const offset = (page - 1) * limit;
-  return { page, limit, offset };
+  const pageNo = Math.max(parseInt(query.pageNo, 10) || 1, 1);
+  const pageSize = Math.min(
+    Math.max(parseInt(query.pageSize, 10) || 10, 1),
+    100
+  );
+  const offset = (pageNo - 1) * pageSize;
+  return { pageNo, pageSize, limit: pageSize, offset };
 }
 
-export function buildMeta({ page, limit, total }) {
+export function buildMeta({ pageNo, pageSize, total }) {
   return {
-    pageNo: page,
-    pageSize: limit,
+    pageNo,
+    pageSize,
     totalRecords: total,
-    totalPages: Math.ceil(total / limit),
+    totalPages: Math.ceil(total / pageSize),
   };
 }

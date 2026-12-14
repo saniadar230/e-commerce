@@ -296,7 +296,7 @@ class ProductService {
 
   // ===== paginated list (+ optional category filter) =====
   async findAll(query = {}) {
-    const { page, limit, offset } = getPagination(query);
+    const { pageNo, pageSize, limit, offset } = getPagination(query);
 
     const { data, total } = await this.productRepository.findAll({
       limit,
@@ -307,7 +307,7 @@ class ProductService {
 
     return {
       data,
-      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      meta: buildMeta({ pageNo, pageSize, total }),
     };
   }
 

@@ -70,6 +70,19 @@ export class OrderRepository extends BaseRepository {
     return r.rows[0] ?? null;
   }
 
+  async updateOrderStatusByTransactionId(client, transactionId, status) {
+    const r = await this.#db(client).query(
+      `UPDATE orders o
+          SET status = $2
+         FROM payments p
+        WHERE p.order_id = o.id AND p.transaction_id = $1
+        RETURNING o.*`,
+      [transactionId, status]
+    );
+
+    return r.rows[0];
+  }
+
   async insertOrderIdempotencyKey(client = pool, order_id) {
     const id = randomUUID();
     const result = await client.query(

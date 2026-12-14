@@ -34,7 +34,7 @@ export class OrderService {
   async getAllOrders(pageNo, pageSize, sortBy, customerId) {
     const totalRecords = customerId
       ? await this.orderRepository.countByCustomer(customerId)
-      : await this.orderRepository.countAll()
+      : await this.orderRepository.countAll();
     this.#assertPageInRange(pageNo, pageSize, totalRecords);
 
     const { limit, offset } = getPagination(pageNo, pageSize);
@@ -42,7 +42,7 @@ export class OrderService {
       sortBy,
       limit,
       offset,
-      customer_id
+      customerId
     );
 
     return {

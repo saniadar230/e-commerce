@@ -107,8 +107,7 @@ export class BaseRepository {
   // same for every table, so it lives in the parent
   // is_deleted = false
   async delete(id, client = pool) {
-    const sql = `update ${this.tableName} set is_deleted = true where id=$1 returning *`;
-    // const isDeleted = true
+    const sql = `update ${this.tableName} set is_deleted = true where id=$1 AND is_deleted = 'false' returning *`;
 
     const result = await client.query(sql, [id]);
 

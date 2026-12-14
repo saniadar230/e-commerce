@@ -29,11 +29,18 @@ export class OrderController {
   };
 
   getOrderById = async (req, res) => {
-    const customerId =
-      req.auth.role === "admin" ? null : req.auth.id;
+    const customerId = req.auth.role === "admin" ? null : req.auth.id;
 
-    const result = await this.orderService.getOrderById(req.params.orderId, customerId);
-    return successResponse(res, result, 200, "Order was retrieved successfully");
+    const result = await this.orderService.getOrderById(
+      req.params.orderId,
+      customerId
+    );
+    return successResponse(
+      res,
+      result,
+      200,
+      "Order was retrieved successfully"
+    );
   };
 
   // Customer
@@ -79,15 +86,13 @@ export class OrderController {
     // if role is admin id from the URL
     // and customer can see only its own orders
     const customerId =
-      req.auth.role === "admin"
-        ? req.query.customerId
-        : req.auth.id
+      req.auth.role === "admin" ? req.query.customerId : req.auth.id;
 
     const result = await this.orderService.getCustomerOrders(
       customerId,
       pageNo,
       pageSize,
-      sortBy,
+      sortBy
     );
     return successResponse(
       res,
@@ -96,19 +101,6 @@ export class OrderController {
       "Orders were retrieved successfully",
       result.pagination
     );
-  };
-
-  getCustomerOrderById = async (req, res) => {
-    // customer can see only his orders 
-    const customerId =
-      req.auth.role === "admin"
-        ? undefined
-        : req.auth.id
-    const result = await this.orderService.getOrderById(
-      req.params.orderId,
-      customerId,
-    );
-    return successResponse(res, result, 200, "Order was retrieved successfully");
   };
 
   cancelOrder = async (req, res) => {
@@ -121,5 +113,9 @@ export class OrderController {
 }
 
 export const orderController = new OrderController(
-  new OrderService(new OrderRepository(), new CartRepository(), new PaymentRepository())
+  new OrderService(
+    new OrderRepository(),
+    new CartRepository(),
+    new PaymentRepository()
+  )
 );

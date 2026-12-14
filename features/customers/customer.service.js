@@ -68,6 +68,6 @@ export class CustomerService {
 }
 
 // DI == dependency injecttion -- loose coupling(easier to maintain the application)
-const customerRepositoryIns = new CustomerRepository()
-const customerServiceIns = new CustomerService(customerRepositoryIns)
+const customerRepositoryIns = new CustomerRepository();
+const customerServiceIns = new CustomerService(customerRepositoryIns);
 export default customerServiceIns;

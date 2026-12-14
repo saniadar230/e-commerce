@@ -53,6 +53,8 @@ class ProductService {
       if (!products.has(key)) {
         products.set(key, {
           name: row.product_name,
+          category_id: row.category_id,
+          category_name: row.category_name,
           description: row.description,
           base_price: row.base_price,
           image_url: row.image_url,
@@ -65,12 +67,13 @@ class ProductService {
 
       // rows of the same product must agree on the product-level fields
       if (
+        product.category_id !== row.category_id ||
         product.description !== row.description ||
         product.base_price !== row.base_price ||
         product.image_url !== row.image_url
       ) {
         throw new ValidationError(
-          `Row ${row.line}: product "${row.product_name}" has a different description, base_price or image_url than its earlier rows`
+          `Row ${row.line}: product "${row.product_name}" has different category, description, base_price or image_url values than its earlier rows`
         );
       }
 
@@ -178,8 +181,46 @@ class ProductService {
     // 3. validate every row against the Joi schema
     const rows = await validateRowValues(content, csvRowSchema);
 
-    // 4. group rows into products
-    const products = this.buildProducts(rows);
+    // find unique category names and look up their existence in the db
+    const uniqueCategoryNames = new Set();
+    for (const row of rows) {
+      uniqueCategoryNames.add(row.category_name.toLowerCase());
+    }
+    const categories = await this.categoryRepository.findActiveByNames([
+      ...uniqueCategoryNames,
+    ]);
+
+    // convert to array to find skipped
+    const validCategories = categories.map((category) =>
+      category.name.toLowerCase()
+    );
+
+    const skipped = [];
+    const categoryRows = [];
+
+    for (const row of rows) {
+      if (!validCategories.includes(row.category_name.toLowerCase())) {
+        skipped.push({
+          row: row.line,
+          product_name: row.product_name,
+          category_name: row.category_name,
+        });
+        continue;
+      }
+
+      const category = categories.find(
+        (category) =>
+          category.name.toLowerCase() === row.category_name.toLowerCase()
+      );
+
+      categoryRows.push({
+        ...row,
+        category_id: category.id,
+      });
+    }
+
+    // 5. group only rows whose category names resolved to active categories
+    const products = this.buildProducts(categoryRows);
 
     // 5. make sure only unique colums/products should go in db
     const { uniqueProducts, skippedProducts } =
@@ -242,7 +283,13 @@ class ProductService {
         });
       }
 
-      result.skipped = skippedProducts.map((item) => item.name);
+      result.skipped = [
+        ...skipped,
+        ...skippedProducts.map((item) => ({
+          product_name: item.name,
+          reason: "product already exists",
+        })),
+      ];
       return result;
     });
   }
@@ -251,13 +298,11 @@ class ProductService {
   async findAll(query = {}) {
     const { page, limit, offset } = getPagination(query);
 
-    const searchColumn = "name";
-
     const { data, total } = await this.productRepository.findAll({
       limit,
       offset,
       search: query.search ?? null,
-      searchColumn,
+      categoryId: query.category_id,
     });
 
     return {

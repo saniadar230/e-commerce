@@ -768,7 +768,34 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/products?page=1&limit=10&search="
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=10&search=&category_id={{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "category_id",
+                  "value": "{{categoryId}}",
+                  "disabled": true
+                }
+              ]
+            }
           },
           "response": []
         },

@@ -1,6 +1,7 @@
 import express from "express";
 import customerRouter from "./features/customers/customer.routes.js";
-import cartRouter, { adminCartRouter } from "./features/cart/cart.routes.js";
+import cartRouter from "./features/cart/cart.routes.js";
+import { adminCartRouter } from "./features/cart/cart.routes.js";
 import { customerOrderRouter } from "./features/orders/order.routes.js";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -27,7 +28,6 @@ import { AppError } from "./helperFunctions/apiError.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
-
 
 app.use(
   "/webhooks",

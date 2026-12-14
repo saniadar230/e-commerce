@@ -2,6 +2,7 @@ import Joi from "joi";
 
 export const createProductSchema = Joi.object({
   name: Joi.string().trim().min(1).max(255).required(),
+  category_id: Joi.string().uuid().required(),
   description: Joi.string()
     .min(3)
     .max(500)
@@ -19,6 +20,7 @@ export const createProductSchema = Joi.object({
 
 export const updateProductSchema = Joi.object({
   name: Joi.string().trim().min(1).max(255),
+  category_id: Joi.string().uuid(),
   description: Joi.string().trim().allow(null, ""),
   price: Joi.number().positive().optional(),
   image_url: Joi.string()
@@ -36,10 +38,12 @@ export const listProductsQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100).default(10),
   search: Joi.string().trim().max(100).allow(null, ""),
+  category_id: Joi.string().uuid(),
 });
 
 export const csvRowSchema = Joi.object({
   product_name: Joi.string().trim().min(1).max(255).required(),
+  category_name: Joi.string().trim().min(1).max(100).required(),
   description: Joi.string()
     .trim()
     .min(3)

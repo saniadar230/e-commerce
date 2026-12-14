@@ -12,13 +12,13 @@ import { validate } from "../../middleware/validate.js";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import {
   customerMiddleware,
-  adminMiddleware
+  adminMiddleware,
 } from "../../middleware/requireRole.js";
 
 const adminCartRouter = express.Router();
 const cartRouter = express.Router();
 
-// all routes below these statements are protected
+// all customer routes below are protected
 cartRouter.use(requireAuth, customerMiddleware);
 
 adminCartRouter.use(requireAuth, adminMiddleware);
@@ -26,21 +26,13 @@ adminCartRouter.use(requireAuth, adminMiddleware);
 
 adminCartRouter.get(
   "/",
+  requireAuth,
+  adminMiddleware,
   validate(getAllCartsQuerySchema, "query"),
   cartController.getAllCarts
 );
 
-cartRouter.post(
-  "/",
-  validate(getCartSchema, "body"),
-  cartController.createCart
-)
-
-cartRouter.get(
-  "/current",
-  validate(getCartSchema, "query"),
-  cartController.getCart
-);
+cartRouter.get("/current", cartController.getCart);
 
 cartRouter.get(
   "/:cartId",
@@ -69,4 +61,3 @@ cartRouter.delete(
 
 export { adminCartRouter };
 export default cartRouter;
-

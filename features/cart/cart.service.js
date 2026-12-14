@@ -3,7 +3,7 @@ import {
   ConflictError,
   NotFoundError,
   ValidationError,
-  ForbiddenError
+  ForbiddenError,
 } from "../../helperFunctions/apiError.js";
 import CartRepository from "./cart.repository.js";
 import { getPagination, buildMeta } from "../../common/pagination.js"; // adjust path
@@ -16,9 +16,7 @@ class CartService {
   //cart owner access
   #assertCartOwner(cart, customerId) {
     if (cart.customer_id !== customerId) {
-      throw new ForbiddenError(
-        "You don't have permission to access this cart"
-      );
+      throw new ForbiddenError("You don't have permission to access this cart");
     }
   }
 
@@ -26,7 +24,7 @@ class CartService {
   async #assertCustomerExists(customerId, options) {
     const customer = await this.cartRepository.findActiveCustomer(
       customerId,
-      options,
+      options
     );
     if (!customer) throw new NotFoundError("Customer not found");
   }
@@ -51,23 +49,19 @@ class CartService {
     await this.#assertCustomerExists(customer_id);
 
     // 1. Find the active cart
-    const cart = await this.cartRepository.findActiveCart(customer_id);
+    let cart = await this.cartRepository.findActiveCart(customer_id);
 
-    // Keep the response shape stable before and after a cart is created.
     if (!cart) {
-      return {
-        data: { cart_id: null, customer_id, status: null, items: [] },
-      };
+      cart = await this.cartRepository.createCart(customer_id);
     }
 
     const items = await this.cartRepository.findCartProductsWithoutPagination(
-      cart.id,
+      cart.id
     );
 
     const { id, ...cartFields } = cart;
     return { data: { cart_id: id, ...cartFields, items } };
   }
-
 
   async createCart(customer_id) {
     // -- step 1: customer must exist
@@ -78,21 +72,23 @@ class CartService {
 
     // -- step 3: load the cart and its items (empty for a new cart)
     const foundCart = await this.cartRepository.findById(id);
-    const items = await this.cartRepository.findCartProductsWithoutPagination(id);
+    const items = await this.cartRepository.findCartProductsWithoutPagination(
+      id
+    );
 
     // -- step 4: same response shape in both cases
     const { id: cartId, ...cartFields } = foundCart;
     return { data: { cart_id: cartId, ...cartFields, items } };
   }
 
-  async getCartById(cart_id) {
+  async getCartById(cart_id, customerId) {
     const cart = await this.cartRepository.findCartById(cart_id);
     if (!cart) throw new NotFoundError("Cart not found");
 
     this.#assertCartOwner(cart, customerId);
 
     const items = await this.cartRepository.findCartProductsWithoutPagination(
-      cart.id,
+      cart.id
     );
 
     const { id, ...cartFields } = cart;
@@ -102,12 +98,12 @@ class CartService {
   async getAllCarts(query = {}) {
     // page / limit / offset math lives in one place
     const { page, limit, offset } = getPagination(query);
-    const { customer_id, customerId, search = "", sortBy = "asc" } = query;
+    const { customer_id, search = "", sortBy = "asc" } = query;
 
     const { data, total } = await this.cartRepository.findAll({
       limit,
       offset,
-      customerId: customerId ?? customer_id,
+      customer_id,
       search,
       sortBy,
     });
@@ -117,7 +113,7 @@ class CartService {
     // an empty result on page 1 is fine; only reject pages past the end
     if (total > 0 && page > meta.totalPages)
       throw new ValidationError(
-        `Page number cannot be greater than total number of pages: ${meta.totalPages}`,
+        `Page number cannot be greater than total number of pages: ${meta.totalPages}`
       );
 
     return { data, meta };
@@ -151,12 +147,12 @@ class CartService {
         cart.id,
         variant_id,
         variant.quantity,
-        { client },
+        { client }
       );
 
       if (!item) {
         throw new ConflictError(
-          "Cart quantity cannot exceed 10 or available inventory",
+          "Cart quantity cannot exceed 10 or available inventory"
         );
       }
       await this.cartRepository.touch(cart.id, { client });
@@ -166,7 +162,7 @@ class CartService {
   }
 
   // ===== update item =====
-  async updateCartItem(cart_id, variant_id, quantity) {
+  async updateCartItem(cart_id, variant_id, quantity, customerId) {
     return withTransaction(async (client) => {
       const cart = await this.cartRepository.findCartById(cart_id, {
         client,
@@ -185,7 +181,7 @@ class CartService {
 
       if (quantity > variant.quantity) {
         throw new ConflictError(
-          "Requested quantity exceeds available inventory",
+          "Requested quantity exceeds available inventory"
         );
       }
 
@@ -196,7 +192,7 @@ class CartService {
           variant_id,
           {
             client,
-          },
+          }
         );
         if (!removed) throw new NotFoundError("Cart item not found");
 
@@ -210,7 +206,7 @@ class CartService {
         cart_id,
         variant_id,
         quantity,
-        { client },
+        { client }
       );
       if (!item) throw new NotFoundError("Cart item not found");
 
@@ -221,7 +217,7 @@ class CartService {
   }
 
   // ===== remove item =====
-  async removeCartItem(cart_id, variant_id) {
+  async removeCartItem(cart_id, variant_id, customerId) {
     return withTransaction(async (client) => {
       const cart = await this.cartRepository.findCartById(cart_id, {
         client,
@@ -243,7 +239,7 @@ class CartService {
       await this.cartRepository.touch(cart_id, { client });
       const items = await this.cartRepository.findCartProductsWithoutPagination(
         cart_id,
-        client,
+        client
       );
 
       return { cart_id, items };

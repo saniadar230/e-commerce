@@ -105,4 +105,19 @@ export class CategoryRepository extends BaseRepository {
     const result = await pool.query(sql);
     return result.rows;
   }
+
+  async findActiveByNames(names) {
+    const namesString = names
+      .map((name) => `'${name.toLowerCase()}'`)
+      .join(", ");
+
+    const result = await pool.query(
+      `SELECT id, name
+       FROM ${this.tableName}
+       WHERE is_deleted = false
+       AND LOWER(name) IN (${namesString})`
+    );
+
+    return result.rows;
+  }
 }

@@ -11,7 +11,7 @@ class CustomerRepository extends BaseRepository {
   async findAll({ limit = 10, offset = 0, search = "", sortBy = "asc" } = {}) {
     // whitelist the direction, because ORDER BY can't use a placeholder
     const direction = sortBy.toUpperCase() === "DESC" ? "DESC" : "ASC";
-    const pattern = `${search}%`;
+    const pattern = `%${search}%`;
 
     // -- query 1: rows of this page
     const dataSql = `
@@ -49,7 +49,7 @@ class CustomerRepository extends BaseRepository {
   }
 
   // Implements the base create()
-  // in withTransection we are using client -- have to maintain it 
+  // in withTransection we are using client -- have to maintain it
   async create({ name, email, delivery_address }, client = pool) {
     // -- query: insert and return the new row
     const sql = `

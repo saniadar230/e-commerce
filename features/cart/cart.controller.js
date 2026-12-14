@@ -47,7 +47,7 @@ class CartController {
 
   getCartById = async (req, res) => {
     const { cartId } = req.params;
-    const customerId = req.auth.id
+    const customerId = req.auth.id;
 
     // passing authenticated customer id
     const { data } = await this.cartService.getCartById(cartId, customerId);
@@ -67,7 +67,7 @@ class CartController {
 
     const { cart_id, item } = await this.cartService.addCartItem(
       customerId,
-      variant_id,
+      variant_id
     );
     const { cart_id: _itemCartId, ...itemFields } = item;
 
@@ -82,8 +82,7 @@ class CartController {
   updateCartItem = async (req, res) => {
     const { quantity } = req.body;
     const { cartId, variantId } = req.params;
-    const customerId = req.auth.id
-
+    const customerId = req.auth.id;
 
     const { cart_id, item } = await this.cartService.updateCartItem(
       cartId,
@@ -124,4 +123,3 @@ class CartController {
 }
 
 export default new CartController();
-

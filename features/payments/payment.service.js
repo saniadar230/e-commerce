@@ -37,7 +37,10 @@ class PaymentService {
   }
 
   async findById(paymentId, customerId = null) {
-    const payment = await this.paymentRepository.findById(paymentId, customerId);
+    const payment = await this.paymentRepository.findById(
+      paymentId,
+      customerId
+    );
     if (!payment) throw new NotFoundError("Payment not found");
 
     return {
@@ -58,7 +61,13 @@ class PaymentService {
     switch (event.type) {
       case "checkout.session.completed":
         return await withTransaction(async (client) => {
+          console.log(transactionId);
           await this.paymentRepository.updateStatus(
+            client,
+            transactionId,
+            "paid"
+          );
+          await this.orderRepository.updateOrderStatusByTransactionId(
             client,
             transactionId,
             "paid"
@@ -68,6 +77,8 @@ class PaymentService {
             client,
             transactionId
           );
+
+          console.log(result);
           const variantIds = result.map((variant) => variant.variant_id);
           const quantity = result.map((variant) => variant.quantity);
 

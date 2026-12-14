@@ -75,8 +75,7 @@ export class PaymentController {
   getPaymentById = async (req, res) => {
     const { id } = req.params;
 
-    const customerId =
-      req.auth.role === "admin" ? null : req.auth.id;
+    const customerId = req.auth.role === "admin" ? null : req.auth.id;
 
     const result = await this.paymentService.findById(id, customerId);
 

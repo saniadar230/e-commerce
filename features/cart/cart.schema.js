@@ -40,10 +40,9 @@ export const getCartSchema = Joi.object({
 
 export const getAllCartsQuerySchema = Joi.object({
   customer_id: customerId.optional(),
-  customerId: customerId.optional(),
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100).default(10),
-}).oxor("customer_id", "customerId");
+});
 
 export const getCartByIdSchema = Joi.object({
   cartId,
@@ -56,7 +55,6 @@ export const cartItemParamsSchema = Joi.object({
 
 export const addCartItemSchema = Joi.object({
   variant_id: variantId,
-  customer_id: customerId,
 });
 
 export const updateCartItemSchema = Joi.object({
@@ -76,4 +74,3 @@ export const removeCartItemSchema = Joi.object({
 export const variantIdParamSchema = Joi.object({
   variantId,
 });
-

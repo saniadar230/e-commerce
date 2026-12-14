@@ -48,7 +48,7 @@ class CartRepository extends BaseRepository {
   async findAll({
     limit = 10,
     offset = 0,
-    customerId = null,
+    customer_id = null,
     search = "",
     sortBy = "asc",
   } = {}) {
@@ -70,8 +70,8 @@ class CartRepository extends BaseRepository {
     `;
 
     const [dataResult, countResult] = await Promise.all([
-      pool.query(dataSql, [customerId, limit, offset]),
-      pool.query(countSql, [customerId]),
+      pool.query(dataSql, [customer_id, limit, offset]),
+      pool.query(countSql, [customer_id]),
     ]);
 
     const carts = dataResult.rows;

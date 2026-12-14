@@ -29,7 +29,7 @@ customerOrderRouter.post(
   orderController.createOrder
 );
 
-// for now only admin can change it -- if payment is successfull -- i think we don't need it
+// for now only admin can change it -- if payment is successfull 
 customerOrderRouter.patch(
   "/:orderId",
   requireAuth,

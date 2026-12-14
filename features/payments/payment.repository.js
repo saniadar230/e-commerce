@@ -156,4 +156,17 @@ export default class PaymentRepository extends BaseRepository {
       [transactionId]
     );
   }
+
+  // find the payment record of an order
+  async findByOrderId(orderId) {
+    const result = await pool.query(
+      `SELECT payment_id, status
+     FROM payments
+     WHERE order_id = $1
+     ORDER BY created_at DESC
+     LIMIT 1`,
+      [orderId]
+    );
+    return result.rows[0];
+  }
 }

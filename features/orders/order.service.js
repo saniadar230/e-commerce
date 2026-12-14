@@ -243,10 +243,33 @@ export class OrderService {
   }
 
   async updateOrderStatus(orderId, status) {
-    // instance creation of repo
-    const repo = this.orderRepository;
-    // db call
-    const updated = await repo.updateOrderStatus(orderId, status);
+    // 1. get the order
+    const order = await this.orderRepository.findById(orderId);
+    console.log(order.payment_type);
+    if (!order) {
+      throw new NotFoundError("order not found");
+    }
+
+    // 2. payment checks only when admin sets 'paid'
+    if (status === "paid") {
+      const payment = await this.paymentRepository.findByOrderId(orderId);
+      if (!payment) {
+        throw new NotFoundError("payment not found for this order");
+      }
+
+      if (order.payment_type === "card") {
+        // card: Stripe is the source of truth (webhook saved it)
+        if (payment.status !== "paid") {
+          throw new Error("Stripe payment is not completed for this order");
+        }
+      } else if (order.payment_type === "cod") {
+        // COD: admin confirms, so update the payment record too
+        await this.paymentRepository.markAsPaid(payment.payment_id);
+      }
+    }
+
+    // 3. update the order
+    const updated = await this.orderRepository.updateOrderStatus(orderId, status);
     if (!updated) {
       throw new NotFoundError("order not found");
     }

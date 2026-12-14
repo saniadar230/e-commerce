@@ -16,7 +16,11 @@ import {
 
 const cartRouter = express.Router();
 
-cartRouter.get(
+// all customer routes below are protected
+cartRouter.use(requireAuth, customerMiddleware);
+
+
+adminCartRouter.get(
   "/",
   requireAuth,
   adminMiddleware,

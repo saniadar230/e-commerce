@@ -59,7 +59,7 @@ export class OrderRepository extends BaseRepository {
   async findById(orderId, customerId = null) {
     const values = [orderId];
     let query = `
-      SELECT id, customer_id, status, total_amount, created_at, updated_at
+      SELECT id, customer_id, status, total_amount, payment_type, created_at, updated_at
         FROM orders
        WHERE id = $1`;
     if (customerId) {

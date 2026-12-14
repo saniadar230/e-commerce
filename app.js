@@ -49,6 +49,7 @@ app.use("/auth", authRoutes);
 // Customer Routes
 app.use("/customers", customerRouter);
 app.use("/carts", cartRouter);
+app.use("/carts", adminCartRouter);
 
 app.use("/orders", customerOrderRouter);
 
